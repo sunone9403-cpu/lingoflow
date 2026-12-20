@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { X, Volume2, Download, Upload, Smartphone, CheckCircle2 } from 'lucide-react'
 import { getEnglishVoices, speakText, type VoiceOption } from '../utils/audio'
 import { exportProgressJson, parseImportedProgress } from '../utils/storage'
-import type { AccentPref, ThemeMode, UserProgress, UserSettings } from '../types'
+import type {
+  AccentPref,
+  FocusGoal,
+  LearningProfile,
+  ThemeMode,
+  UserProgress,
+  UserSettings,
+  WeakSpot,
+} from '../types'
 
 interface SettingsModalProps {
   open: boolean
@@ -11,6 +19,7 @@ interface SettingsModalProps {
   cmuCount: number
   swActive: boolean
   onUpdateSettings: (patch: Partial<UserSettings>) => void
+  onUpdateProfile: (patch: Partial<LearningProfile>) => void
   onImportProgress: (imported: UserProgress) => void
 }
 
@@ -21,12 +30,29 @@ export function SettingsModal({
   cmuCount,
   swActive,
   onUpdateSettings,
+  onUpdateProfile,
   onImportProgress,
 }: SettingsModalProps) {
   const [voices, setVoices] = useState<VoiceOption[]>([])
   const [statusMsg, setStatusMsg] = useState('')
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const { settings } = progress
+  const { settings, profile } = progress
+
+  const toggleGoal = (goal: FocusGoal) => {
+    const exists = profile.focusGoals.includes(goal)
+    const next = exists
+      ? profile.focusGoals.filter((g) => g !== goal)
+      : [...profile.focusGoals, goal]
+    if (next.length > 0) onUpdateProfile({ focusGoals: next })
+  }
+
+  const toggleWeak = (spot: WeakSpot) => {
+    const exists = profile.weakSpots.includes(spot)
+    const next = exists
+      ? profile.weakSpots.filter((w) => w !== spot)
+      : [...profile.weakSpots, spot]
+    onUpdateProfile({ weakSpots: next })
+  }
 
   useEffect(() => {
     if (!open) return
@@ -78,7 +104,10 @@ export function SettingsModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">语音、护眼与离线备份</h2>
+          <div>
+            <p className="eyebrow">PERSONALIZATION &amp; SYSTEM</p>
+            <h2 className="text-lg font-semibold mt-0.5">定制方案与偏好</h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -87,6 +116,130 @@ export function SettingsModal({
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+
+        {/* Deep Chinese-Native Learning Profile */}
+        <div className="card-surface p-4 space-y-3.5">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>
+              当前真实起点
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  ['alphabet', '26字母起步'],
+                  ['basic-words', '认少量单词'],
+                  ['simple-sentences', '可读简单句'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onUpdateProfile({ startLevel: id })}
+                  className="pill-btn py-2 rounded-xl text-xs font-medium"
+                  style={{
+                    backgroundColor: profile.startLevel === id ? 'var(--accent)' : 'var(--card-soft)',
+                    color: profile.startLevel === id ? 'var(--accent-ink)' : 'var(--ink-muted)',
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>
+              主攻方向（多选 · 动态调整首页任务）
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  ['phonics', '见词拼读'],
+                  ['accent', '中文口音纠偏'],
+                  ['logic', '底层语法逻辑'],
+                  ['speaking', '母语开口'],
+                  ['essay', '英文写文章'],
+                  ['poetry', '英文写诗'],
+                ] as [FocusGoal, string][]
+              ).map(([id, label]) => {
+                const active = profile.focusGoals.includes(id)
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => toggleGoal(id)}
+                    className="pill-btn px-3 py-1.5 rounded-full text-xs font-medium"
+                    style={{
+                      backgroundColor: active ? 'var(--accent)' : 'var(--card-soft)',
+                      color: active ? 'var(--accent-ink)' : 'var(--ink-muted)',
+                    }}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>
+              中文母语重点纠偏项
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  ['vowels', '长短元音不分'],
+                  ['ending-e', '词尾爱拖“鹅”'],
+                  ['th-v-r', '咬舌th/咬唇v'],
+                  ['chinglish', '中式直译腔'],
+                  ['articles-tense', '冠词与时态'],
+                  ['long-sentences', '长难句卡壳'],
+                ] as [WeakSpot, string][]
+              ).map(([id, label]) => {
+                const active = profile.weakSpots.includes(id)
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => toggleWeak(id)}
+                    className="pill-btn px-3 py-1.5 rounded-full text-xs font-medium"
+                    style={{
+                      backgroundColor: active ? 'var(--warm-soft)' : 'var(--card-soft)',
+                      color: active ? 'var(--warm)' : 'var(--ink-muted)',
+                    }}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>
+              每日轻松节奏
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {([5, 10, 20] as const).map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() => {
+                    onUpdateProfile({ dailyMinutes: mins })
+                    onUpdateSettings({ dailyGoalCards: mins === 5 ? 6 : mins === 10 ? 10 : 18 })
+                  }}
+                  className="pill-btn py-2 rounded-xl text-xs font-medium"
+                  style={{
+                    backgroundColor: profile.dailyMinutes === mins ? 'var(--accent)' : 'var(--card-soft)',
+                    color: profile.dailyMinutes === mins ? 'var(--accent-ink)' : 'var(--ink-muted)',
+                  }}
+                >
+                  {mins} 分钟/天
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Theme */}

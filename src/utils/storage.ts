@@ -1,5 +1,6 @@
-import type { UserProgress, UserSettings } from '../types'
+import type { LearningProfile, UserProgress, UserSettings } from '../types'
 import { createSrsCard } from './srs'
+import { STARTER_CUSTOM_PASSAGES } from '../data/chineseCustomData'
 
 const STORAGE_KEY = 'lingoflow_progress_v1'
 const DB_NAME = 'lingoflow_idb'
@@ -28,6 +29,13 @@ const STARTER_WORDS = [
   'light', 'time', 'make', 'mind', 'flow', 'rain', 'night', 'home', 'word', 'read',
 ]
 
+export const DEFAULT_PROFILE: LearningProfile = {
+  startLevel: 'alphabet',
+  focusGoals: ['phonics', 'accent', 'logic', 'essay', 'poetry'],
+  weakSpots: ['vowels', 'ending-e', 'chinglish'],
+  dailyMinutes: 10,
+}
+
 export function createDefaultProgress(): UserProgress {
   const deck: UserProgress['srsDeck'] = {}
   for (const w of STARTER_WORDS) {
@@ -37,6 +45,7 @@ export function createDefaultProgress(): UserProgress {
     completedPhonics: [],
     completedLogic: [],
     completedShadowing: [],
+    completedRehab: [],
     reviewedToday: 0,
     lastStudyDate: todayDateStr(),
     totalReviews: 0,
@@ -54,6 +63,8 @@ export function createDefaultProgress(): UserProgress {
         updatedAt: Date.now(),
       },
     ],
+    customPassages: [...STARTER_CUSTOM_PASSAGES],
+    profile: { ...DEFAULT_PROFILE },
     settings: { ...DEFAULT_SETTINGS },
   }
 }
@@ -65,11 +76,17 @@ function normalizeProgress(raw: Partial<UserProgress>): UserProgress {
     ...base,
     ...raw,
     settings: { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) },
+    profile: { ...DEFAULT_PROFILE, ...(raw.profile ?? {}) },
     srsDeck: raw.srsDeck && Object.keys(raw.srsDeck).length > 0 ? raw.srsDeck : base.srsDeck,
     notebook: Array.isArray(raw.notebook) ? raw.notebook : base.notebook,
+    customPassages:
+      Array.isArray(raw.customPassages) && raw.customPassages.length > 0
+        ? raw.customPassages
+        : base.customPassages,
     completedPhonics: Array.isArray(raw.completedPhonics) ? raw.completedPhonics : [],
     completedLogic: Array.isArray(raw.completedLogic) ? raw.completedLogic : [],
     completedShadowing: Array.isArray(raw.completedShadowing) ? raw.completedShadowing : [],
+    completedRehab: Array.isArray(raw.completedRehab) ? raw.completedRehab : [],
     studyDays: Array.isArray(raw.studyDays) ? raw.studyDays : [],
   }
   if (merged.lastStudyDate !== today) {

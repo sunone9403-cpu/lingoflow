@@ -23,25 +23,37 @@ import { playGentleChime, speakText } from '../utils/audio'
 import type { LogicLesson, PhonicsLesson, UserProgress } from '../types'
 import { ShadowingRecorder } from './ShadowingRecorder'
 import { MethodView } from './MethodView'
+import { ChineseLabView } from './ChineseLabView'
+import type { CustomPassage } from '../types'
 
-type LearnSubTab = 'method' | 'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'
+type LearnSubTab = 'method' | 'chinese' | 'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'
 
 interface LearnViewProps {
+  cmuMap: Map<string, string> | null
   progress: UserProgress
   initialSubTab?: LearnSubTab
   onCompletePhonics: (id: string) => void
   onCompleteLogic: (id: string) => void
   onCompleteShadowing: (id: string) => void
+  onCompleteRehab: (id: string) => void
+  onSavePassage: (passage: CustomPassage) => void
+  onDeletePassage: (id: string) => void
+  onAddToDeck: (word: string, customZh?: string) => void
   onOpenWordInDecoder: (word: string) => void
   onJumpFromMethod: (target: { tab: 'decode' | 'learn' | 'write' | 'review'; sub?: string; word?: string }) => void
 }
 
 export function LearnView({
+  cmuMap,
   progress,
   initialSubTab = 'method',
   onCompletePhonics,
   onCompleteLogic,
   onCompleteShadowing,
+  onCompleteRehab,
+  onSavePassage,
+  onDeletePassage,
+  onAddToDeck,
   onOpenWordInDecoder,
   onJumpFromMethod,
 }: LearnViewProps) {
@@ -68,12 +80,13 @@ export function LearnView({
   const { accent, voiceURI, speechRate, chimeEnabled } = progress.settings
 
   const tabs: { id: LearnSubTab; label: string }[] = [
-    { id: 'method', label: '核心方法' },
-    { id: 'alphabet', label: '① 26字母音素' },
-    { id: 'phonics', label: '② 拼读12课' },
-    { id: 'logic', label: '③ 底层逻辑' },
-    { id: 'roots', label: '④ 词根家族' },
-    { id: 'shadowing', label: '⑤ 母语跟读' },
+    { id: 'method', label: '心法' },
+    { id: 'chinese', label: '中式纠偏' },
+    { id: 'alphabet', label: '01 字母音素' },
+    { id: 'phonics', label: '02 拼读' },
+    { id: 'logic', label: '03 逻辑' },
+    { id: 'roots', label: '04 词根' },
+    { id: 'shadowing', label: '05 跟读' },
   ]
 
   // ================== DETAIL: PHONICS LESSON ==================
@@ -752,6 +765,19 @@ export function LearnView({
               onJumpFromMethod(target)
             }
           }}
+        />
+      )}
+
+      {/* SUBTAB 0.5: CHINESE-NATIVE DEEP CUSTOMIZATION LAB */}
+      {subTab === 'chinese' && (
+        <ChineseLabView
+          cmuMap={cmuMap}
+          progress={progress}
+          onCompleteRehab={onCompleteRehab}
+          onSavePassage={onSavePassage}
+          onDeletePassage={onDeletePassage}
+          onAddToDeck={onAddToDeck}
+          onOpenWordInDecoder={onOpenWordInDecoder}
         />
       )}
 

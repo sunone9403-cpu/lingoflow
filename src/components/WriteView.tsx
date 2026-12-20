@@ -239,10 +239,10 @@ export function WriteView({ cmuMap, progress, onSaveWork, onDeleteWork }: WriteV
             </div>
 
             {showModel && (
-              <div className="soft-surface p-3.5 space-y-2 border-l-4" style={{ borderLeftColor: 'var(--warm)' }}>
+              <div className="soft-surface p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold" style={{ color: 'var(--warm)' }}>
-                    母语示范段落
+                  <span className="eyebrow" style={{ color: 'var(--warm)' }}>
+                    NATIVE MODEL PROSE
                   </span>
                   <button
                     type="button"
@@ -386,7 +386,7 @@ export function WriteView({ cmuMap, progress, onSaveWork, onDeleteWork }: WriteV
                     }}
                   >
                     <div className="font-semibold">
-                      {iss.type === 'upgrade' ? '✨ 母语润色建议：' : '🔎 表达体检：'}
+                      {iss.type === 'upgrade' ? '母语润色：' : '表达体检：'}
                       <span className="font-serif-en">{iss.match}</span> →{' '}
                       <span className="font-serif-en" style={{ color: 'var(--accent)' }}>
                         {iss.suggestion}

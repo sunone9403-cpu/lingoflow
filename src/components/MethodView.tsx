@@ -17,18 +17,16 @@ export function MethodView({ progress, onJump }: MethodViewProps) {
   return (
     <div className="space-y-3.5">
       {/* Intro Principle Card */}
-      <div
-        className="card-surface p-4 space-y-2 border-l-4"
-        style={{ borderLeftColor: 'var(--accent)' }}
-      >
-        <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-          <Lightbulb className="w-4 h-4" />
-          先懂方法再动手：为什么以前学多年还是退化回 26 字母？
+      <div className="card-surface p-4 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="eyebrow">LEARNING METHODOLOGY</span>
+          <Lightbulb className="w-3.5 h-3.5" strokeWidth={1.6} style={{ color: 'var(--accent)' }} />
         </div>
+        <h2 className="text-sm font-semibold">先懂方法再动手：为什么以前学多年还是退化回 26 字母？</h2>
         <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-          不是你记性差，而是用错了<strong>「背汉字的办法」去硬背英语</strong>。英语的底层是一套极讲逻辑的
+          不是你记性差，而是用错了<strong style={{ color: 'var(--ink)' }}>「背汉字的办法」去硬背英语</strong>。英语底层是一套讲逻辑的
           <strong style={{ color: 'var(--ink)' }}>「声音密码 + 空间画面 + 乐高语序」</strong>
-          。按下面 5 个方法学，不需要死记硬背，每天轻松 10 分钟就能稳稳走向母语级。
+          。按下面 5 个方法每天轻松 10 分钟，稳步走向母语级。
         </p>
       </div>
 

@@ -190,10 +190,28 @@ export interface UserSettings {
   relaxBreathPrompt: boolean
 }
 
+export type FocusGoal = 'phonics' | 'accent' | 'logic' | 'speaking' | 'essay' | 'poetry'
+export type WeakSpot = 'vowels' | 'ending-e' | 'th-v-r' | 'chinglish' | 'articles-tense' | 'long-sentences'
+
+export interface LearningProfile {
+  startLevel: 'alphabet' | 'basic-words' | 'simple-sentences'
+  focusGoals: FocusGoal[]
+  weakSpots: WeakSpot[]
+  dailyMinutes: 5 | 10 | 20
+}
+
+export interface CustomPassage {
+  id: string
+  title: string
+  text: string
+  createdAt: number
+}
+
 export interface UserProgress {
   completedPhonics: string[]
   completedLogic: string[]
   completedShadowing: string[]
+  completedRehab: string[]
   reviewedToday: number
   lastStudyDate: string // YYYY-MM-DD
   totalReviews: number
@@ -201,5 +219,7 @@ export interface UserProgress {
   studyDays: string[] // unique YYYY-MM-DD dates (no streak guilt!)
   srsDeck: Record<string, SrsCard>
   notebook: NotebookWork[]
+  customPassages: CustomPassage[]
+  profile: LearningProfile
   settings: UserSettings
 }

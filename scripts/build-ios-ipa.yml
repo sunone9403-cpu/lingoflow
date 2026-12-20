@@ -1,0 +1,89 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Add & sync Capacitor iOS project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Configure iOS Info.plist & App Icon
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 语脉英语" "$PLIST" || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 语脉英语" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.0" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription 用于本地离线口语跟读录音与原声对比（音频仅保存在本机，绝不上传）" "$PLIST" || \
+            /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 用于本地离线口语跟读录音与原声对比（音频仅保存在本机，绝不上传）" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :NSSpeechRecognitionUsageDescription 用于辅助本地口语跟读练习" "$PLIST" || \
+            /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 用于辅助本地口语跟读练习" "$PLIST"
+          # Replace default AppIcon with our opaque 1024x1024 icon
+          ICONSET="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          if [ -d "$ICONSET" ] && [ -f "public/icon-1024.png" ]; then
+            cp public/icon-1024.png "$ICONSET/AppIcon-512@2x.png"
+          fi
+
+      - name: Compile unsigned iOS App with Xcode
+        run: |
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcodebuild \
+              -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath ios/build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              DEVELOPMENT_TEAM="" \
+              build
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath ios/build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              DEVELOPMENT_TEAM="" \
+              build
+          fi
+
+      - name: Package LingoFlow-iOS.ipa
+        run: |
+          mkdir -p release/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/App.app release/Payload/
+          cd release
+          zip -r -q LingoFlow-iOS.ipa Payload
+          ls -lh LingoFlow-iOS.ipa
+
+      - name: Upload LingoFlow-iOS.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LingoFlow-iOS-IPA
+          path: release/LingoFlow-iOS.ipa
+          retention-days: 30

@@ -10,7 +10,15 @@ import {
 import { createSrsCard, reviewSrsCard, type ReviewRating } from './utils/srs'
 import { ambientEngine, stopSpeaking } from './utils/audio'
 import { CORE_LEXICON } from './data/coreLexicon'
-import type { AmbientSound, CefrLevel, NotebookWork, UserProgress, UserSettings } from './types'
+import type {
+  AmbientSound,
+  CefrLevel,
+  CustomPassage,
+  LearningProfile,
+  NotebookWork,
+  UserProgress,
+  UserSettings,
+} from './types'
 import { TodayView } from './components/TodayView'
 import { DecoderView } from './components/DecoderView'
 import { LearnView } from './components/LearnView'
@@ -22,7 +30,7 @@ type MainTab = 'today' | 'decode' | 'learn' | 'write' | 'review'
 
 export function App() {
   const [tab, setTab] = useState<MainTab>('today')
-  const [learnInitialSub, setLearnInitialSub] = useState<'method' | 'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'>('method')
+  const [learnInitialSub, setLearnInitialSub] = useState<'method' | 'chinese' | 'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'>('method')
   const [decoderSeedWord, setDecoderSeedWord] = useState<string>('hope')
   const [settingsOpen, setSettingsOpen] = useState(false)
 
@@ -168,6 +176,38 @@ export function App() {
     }))
   }
 
+  const handleUpdateProfile = (patch: Partial<LearningProfile>) => {
+    setProgress((prev) => ({
+      ...prev,
+      profile: { ...prev.profile, ...patch },
+    }))
+  }
+
+  const handleCompleteRehab = (id: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      studyDays: markStudyDay(prev),
+      completedRehab: prev.completedRehab.includes(id)
+        ? prev.completedRehab
+        : [...prev.completedRehab, id],
+    }))
+  }
+
+  const handleSavePassage = (passage: CustomPassage) => {
+    setProgress((prev) => ({
+      ...prev,
+      studyDays: markStudyDay(prev),
+      customPassages: [passage, ...prev.customPassages.filter((p) => p.id !== passage.id)],
+    }))
+  }
+
+  const handleDeletePassage = (id: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      customPassages: prev.customPassages.filter((p) => p.id !== id),
+    }))
+  }
+
   const handleCompleteShadowing = (id: string) => {
     setProgress((prev) => ({
       ...prev,
@@ -249,11 +289,16 @@ export function App() {
         {tab === 'learn' && (
           <LearnView
             key={learnInitialSub}
+            cmuMap={cmuMap}
             progress={progress}
             initialSubTab={learnInitialSub}
             onCompletePhonics={handleCompletePhonics}
             onCompleteLogic={handleCompleteLogic}
             onCompleteShadowing={handleCompleteShadowing}
+            onCompleteRehab={handleCompleteRehab}
+            onSavePassage={handleSavePassage}
+            onDeletePassage={handleDeletePassage}
+            onAddToDeck={handleAddToDeck}
             onOpenWordInDecoder={handleOpenWordInDecoder}
             onJumpFromMethod={(target) => {
               if (target.word) setDecoderSeedWord(target.word)
@@ -282,12 +327,14 @@ export function App() {
         )}
       </main>
 
-      {/* Bottom iPhone 16 Tab Bar */}
+      {/* Bottom iPhone 16 Frosted Tab Bar */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-40 safe-bottom backdrop-blur-md"
+        className="fixed bottom-0 left-0 right-0 z-40 safe-bottom"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--card) 88%, transparent)',
-          borderTop: '1px solid var(--border)',
+          backgroundColor: 'color-mix(in srgb, var(--bg) 82%, transparent)',
+          backdropFilter: 'blur(24px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+          borderTop: '0.5px solid var(--border-strong)',
         }}
       >
         <div className="max-w-md mx-auto grid grid-cols-5 px-2 pt-2 pb-1">
@@ -298,11 +345,11 @@ export function App() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className="pill-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl"
-                style={{ color: active ? 'var(--accent)' : 'var(--ink-muted)' }}
+                className="pill-btn flex flex-col items-center justify-center gap-0.5 py-1"
+                style={{ color: active ? 'var(--accent)' : 'var(--ink-faint)' }}
               >
-                <Icon className="w-5 h-5" strokeWidth={active ? 2.3 : 1.8} />
-                <span className={`text-[10px] ${active ? 'font-semibold' : 'font-medium'}`}>
+                <Icon className="w-[21px] h-[21px]" strokeWidth={active ? 2 : 1.5} />
+                <span className={`text-[10px] tracking-tight ${active ? 'font-semibold' : 'font-normal'}`}>
                   {label}
                 </span>
               </button>
@@ -311,7 +358,7 @@ export function App() {
         </div>
       </nav>
 
-      {/* Settings Drawer */}
+      {/* Settings & Personalization Drawer */}
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -319,6 +366,7 @@ export function App() {
         cmuCount={cmuMap?.size ?? 0}
         swActive={swActive}
         onUpdateSettings={handleUpdateSettings}
+        onUpdateProfile={handleUpdateProfile}
         onImportProgress={(imported) => setProgress(imported)}
       />
     </div>
