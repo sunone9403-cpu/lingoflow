@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Search, Volume2, Bookmark, BookmarkCheck, Sparkles, X } from 'lucide-react'
-import type { UserProgress } from '../types'
+import { Search, Volume2, Bookmark, BookmarkCheck, Sparkles, X, HelpCircle } from 'lucide-react'
+import type { UserProgress, VocabItem } from '../types'
 import { RICH_LEXICON_MAP } from '../data/lexiconIndex'
 import { decodeWord } from '../utils/phonicsEngine'
 import { alignOrthographicBoxes, findOrthographicFamily } from '../utils/orthographicEngine'
+import { explainWordOrthography } from '../utils/vocabEngine'
 import { playGentleChime, speakText } from '../utils/audio'
 import { SoundBoxesRow, SoundBoxSpellDrill } from './SoundBoxesRow'
 
@@ -11,21 +12,23 @@ interface DecodeViewProps {
   progress: UserProgress
   cmuMap: Map<string, string> | null
   cmuReady: boolean
+  vocabByWord: Map<string, VocabItem>
   onAddSrsWord: (word: string, zh?: string, note?: string, example?: string) => void
   onWordDecoded: () => void
 }
 
-const SAMPLE_WORDS = ['light', 'nature', 'through', 'quiet', 'bridge', 'philosophy']
+const SAMPLE_WORDS = ['evidence', 'light', 'nature', 'through', 'clarity', 'philosophy']
 
 export function DecodeView({
   progress,
   cmuMap,
   cmuReady,
+  vocabByWord,
   onAddSrsWord,
   onWordDecoded,
 }: DecodeViewProps) {
-  const [query, setQuery] = useState('light')
-  const [activeWord, setActiveWord] = useState('light')
+  const [query, setQuery] = useState('evidence')
+  const [activeWord, setActiveWord] = useState('evidence')
   const [drillOpen, setDrillOpen] = useState(false)
 
   const { settings } = progress
@@ -34,17 +37,26 @@ export function DecodeView({
     return decodeWord(activeWord, cmuMap, RICH_LEXICON_MAP)
   }, [activeWord, cmuMap])
 
+  const vocabMeta = decoded ? vocabByWord.get(decoded.word) : undefined
+
   const boxes = useMemo(() => {
     if (!decoded) return []
     const arpa = cmuMap?.get(decoded.word)
     return alignOrthographicBoxes(decoded.word, arpa)
   }, [decoded, cmuMap])
 
+  const whyPrinciples = useMemo(() => {
+    if (!decoded) return []
+    const rootHint = decoded.lexicon?.rootNote || vocabMeta?.rootHint
+    return explainWordOrthography(decoded.word, boxes, decoded.syllables, rootHint)
+  }, [decoded, boxes, vocabMeta])
+
   const family = useMemo(() => {
     if (!decoded) return { samePattern: [], sameSoundContrast: [], endingPattern: '' }
     return findOrthographicFamily(decoded.word, cmuMap, RICH_LEXICON_MAP, 8)
   }, [decoded, cmuMap])
 
+  const zhMeaning = decoded?.lexicon?.zh || vocabMeta?.zh || ''
   const inDeck = decoded ? Boolean(progress.srsDeck[decoded.word]) : false
 
   const submitWord = (raw: string) => {
@@ -60,13 +72,8 @@ export function DecodeView({
 
   const handleSave = () => {
     if (!decoded) return
-    const boxFormula = boxes.map((b) => `[${b.grapheme}]`).join(' ')
-    onAddSrsWord(
-      decoded.word,
-      decoded.lexicon?.zh,
-      `${boxes.length} 个音盒 ${boxFormula}`,
-      decoded.lexicon?.example
-    )
+    const firstWhy = whyPrinciples[0]?.title ?? `${boxes.length} 个音盒`
+    onAddSrsWord(decoded.word, zhMeaning || undefined, firstWhy, decoded.lexicon?.example)
     playGentleChime('ok', settings.chimeEnabled)
   }
 
@@ -74,16 +81,16 @@ export function DecodeView({
     <div className="space-y-5 pb-8">
       {/* Header */}
       <div className="px-1">
-        <p className="eyebrow">ORTHOGRAPHIC DECODER</p>
-        <h1 className="mt-1 text-[24px] font-semibold tracking-tight text-[var(--ink)]">
-          陌生词拆音拼写
+        <p className="eyebrow">FIRST-PRINCIPLES WORD DECODER</p>
+        <h1 className="mt-1 text-[23px] font-semibold tracking-tight text-[var(--ink)]">
+          解词：彻底看清「为什么」
         </h1>
-        <p className="mt-1 text-[13px] text-[var(--ink-muted)]">
-          输入任意英文词（离线支持 {cmuReady ? '117,489' : '11 万+'} 词），自动拆成音素盒与同族词。
+        <p className="mt-1 text-[12.5px] text-[var(--ink-muted)]">
+          离线查 {cmuReady ? '117,489' : '11 万+'} 词读音与 10,000 词中文词源，逐条讲清为什么这样切、这样读、是这意思。
         </p>
       </div>
 
-      {/* Clean Spotlight Search Bar */}
+      {/* Spotlight Search */}
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -99,7 +106,7 @@ export function DecodeView({
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          placeholder="输入任何陌生单词，如 through / beautiful…"
+          placeholder="输入任意英文词，如 evidence / light / nature…"
           className="flex-1 h-10 bg-transparent text-[16px] font-serif-en text-[var(--ink)] placeholder:font-sans placeholder:text-[13.5px] placeholder:text-[var(--ink-faint)] focus:outline-none"
         />
         {query && (
@@ -116,11 +123,11 @@ export function DecodeView({
           type="submit"
           className="h-10 px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-[13.5px] font-medium shrink-0 active:scale-95 transition-transform"
         >
-          拆音
+          解析
         </button>
       </form>
 
-      {/* Quick sample pills */}
+      {/* Quick samples */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
         {SAMPLE_WORDS.map((w) => (
           <button
@@ -138,11 +145,10 @@ export function DecodeView({
         ))}
       </div>
 
-      {/* Decoded Sound-Box Card */}
       {decoded && (
         <div className="space-y-4">
           <section className="card-surface p-5 space-y-5">
-            {/* Word + IPA + Actions */}
+            {/* Word + IPA + Meaning */}
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-serif-en text-[32px] font-semibold leading-none text-[var(--ink)]">
@@ -151,11 +157,15 @@ export function DecodeView({
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
                   <span className="text-[var(--warm)] font-medium">{decoded.ipa}</span>
                   <span className="text-[var(--ink-faint)]">·</span>
+                  <span className="font-serif-en text-[var(--accent)] font-medium">
+                    {decoded.syllables.join(' · ')}
+                  </span>
+                  <span className="text-[var(--ink-faint)]">·</span>
                   <span className="text-[var(--ink-muted)]">{decoded.rhythmPattern}</span>
                 </div>
-                {decoded.lexicon?.zh && (
-                  <div className="mt-1.5 text-[14.5px] font-medium text-[var(--ink)]">
-                    {decoded.lexicon.zh}
+                {zhMeaning && (
+                  <div className="mt-2 text-[14.5px] font-medium text-[var(--ink)] leading-snug">
+                    {zhMeaning}
                   </div>
                 )}
               </div>
@@ -170,11 +180,11 @@ export function DecodeView({
                 }`}
               >
                 {inDeck ? <BookmarkCheck className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
-                {inDeck ? '已在复习本' : '收入复习'}
+                {inDeck ? '已收藏' : '收藏难词'}
               </button>
             </div>
 
-            {/* Playback buttons */}
+            {/* Playback */}
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -184,7 +194,7 @@ export function DecodeView({
                 className="h-10 rounded-xl bg-[var(--card-soft)] text-[var(--ink)] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-95 transition-transform"
               >
                 <Volume2 className="w-4 h-4 text-[var(--warm)]" />
-                慢速听清音块
+                慢速听音块
               </button>
               <button
                 type="button"
@@ -194,55 +204,39 @@ export function DecodeView({
                 className="h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-95 transition-transform"
               >
                 <Volume2 className="w-4 h-4" />
-                自然连读
+                自然朗读
               </button>
             </div>
 
-            {/* Elkonin Sound-Grapheme Boxes */}
-            <div className="pt-1">
-              <SoundBoxesRow
-                key={decoded.word}
-                boxes={boxes}
-                word={decoded.word}
-                accent={settings.accent}
-                voiceURI={settings.voiceURI}
-                chimeEnabled={settings.chimeEnabled}
-              />
-            </div>
+            {/* Sound Boxes */}
+            <SoundBoxesRow
+              key={decoded.word}
+              boxes={boxes}
+              word={decoded.word}
+              accent={settings.accent}
+              voiceURI={settings.voiceURI}
+              chimeEnabled={settings.chimeEnabled}
+            />
 
-            {/* Core Image & Example if in curated lexicon */}
-            {decoded.lexicon && (
-              <div className="soft-surface p-3.5 space-y-1.5 text-[13px]">
-                <div className="text-[var(--ink)] leading-relaxed">
-                  <span className="text-[var(--warm)] font-medium mr-1.5">画面钩子</span>
-                  {decoded.lexicon.coreImage}
+            {/* FIRST-PRINCIPLES "WHY" PANEL (Directly answers "为什么要这样拆") */}
+            {whyPrinciples.length > 0 && (
+              <div className="space-y-2.5 pt-2 border-t border-[var(--border)]">
+                <div className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--accent)]">
+                  <HelpCircle className="w-4 h-4" />
+                  底层原理：为什么要这样拆、这样读、是这个意思？
                 </div>
-                {decoded.lexicon.rootNote && (
-                  <div className="text-[var(--ink-muted)] leading-relaxed">
-                    <span className="text-[var(--accent)] font-medium mr-1.5">词根结构</span>
-                    {decoded.lexicon.rootNote}
-                  </div>
-                )}
-                {decoded.lexicon.example && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speakText(decoded.lexicon!.example, {
-                        rate: settings.speechRate,
-                        accent: settings.accent,
-                        voiceURI: settings.voiceURI,
-                      })
-                    }
-                    className="w-full pt-1.5 mt-1 border-t border-[var(--border)] text-left"
-                  >
-                    <div className="font-serif-en text-[14.5px] text-[var(--ink)]">{decoded.lexicon.example}</div>
-                    <div className="text-[12px] text-[var(--ink-faint)] mt-0.5">{decoded.lexicon.exampleZh}</div>
-                  </button>
-                )}
+                <div className="space-y-2">
+                  {whyPrinciples.map((p, idx) => (
+                    <div key={idx} className="soft-surface px-3.5 py-2.5 space-y-0.5">
+                      <div className="text-[12.5px] font-semibold text-[var(--ink)]">{p.title}</div>
+                      <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{p.detail}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
-            {/* Toggleable 30-Second Orthographic Spelling Drill */}
+            {/* Optional 30s spelling drill */}
             <div className="pt-1 border-t border-[var(--border)]">
               <button
                 type="button"
@@ -250,7 +244,7 @@ export function DecodeView({
                 className="w-full h-11 rounded-xl bg-[var(--ink)] text-[var(--bg)] text-[14px] font-medium inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
               >
                 <Sparkles className="w-4 h-4" />
-                {drillOpen ? '收起拼写训练' : '用音素盒 30 秒练会拼写'}
+                {drillOpen ? '收起音盒听写' : '按音盒拼写一遍（可选强化）'}
               </button>
 
               {drillOpen && (
@@ -258,7 +252,7 @@ export function DecodeView({
                   <SoundBoxSpellDrill
                     key={`drill-${decoded.word}`}
                     word={decoded.word}
-                    zh={decoded.lexicon?.zh ?? `拼写单词（${boxes.length} 个音盒）`}
+                    zh={zhMeaning || `拼写单词（${boxes.length} 个音盒）`}
                     ipa={decoded.ipa}
                     boxes={boxes}
                     accent={settings.accent}
@@ -271,40 +265,41 @@ export function DecodeView({
             </div>
           </section>
 
-          {/* Orthographic Word Family: Learn 1 Pattern -> Unlock 6+ Words */}
+          {/* Word Family */}
           {(family.samePattern.length > 0 || family.sameSoundContrast.length > 0) && (
-            <section className="card-surface p-4 space-y-3.5">
+            <section className="card-surface p-4 space-y-3">
               {family.samePattern.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <h3 className="text-[13.5px] font-semibold text-[var(--ink)]">
                       同拼写词族（共享 <span className="font-serif-en text-[var(--accent)]">-{family.endingPattern}</span>）
                     </h3>
-                    <span className="text-[11px] text-[var(--ink-faint)]">记 1 个带一串</span>
+                    <span className="text-[11px] text-[var(--ink-faint)]">懂 1 条规律带一串</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {family.samePattern.map((m) => (
-                      <button
-                        key={m.word}
-                        type="button"
-                        onClick={() => submitWord(m.word)}
-                        className="px-3 py-1.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-[13.5px] active:scale-95 transition-transform"
-                      >
-                        <span className="font-serif-en font-semibold">{m.word}</span>
-                        {m.zh && <span className="ml-1.5 text-[11px] opacity-80">{m.zh.split(/[；，,]/)[0]}</span>}
-                      </button>
-                    ))}
+                    {family.samePattern.map((m) => {
+                      const z = m.zh || vocabByWord.get(m.word)?.zh
+                      return (
+                        <button
+                          key={m.word}
+                          type="button"
+                          onClick={() => submitWord(m.word)}
+                          className="px-3 py-1.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-[13.5px] active:scale-95 transition-transform"
+                        >
+                          <span className="font-serif-en font-semibold">{m.word}</span>
+                          {z && <span className="ml-1.5 text-[11px] opacity-80">{z.split(/[；，,;]/)[0].slice(0, 8)}</span>}
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
               )}
 
               {family.sameSoundContrast.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-[var(--border)]">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-[12.5px] font-medium text-[var(--ink-muted)]">
-                      同韵不同拼（写诗押韵 / 拼写防混）
-                    </h3>
-                  </div>
+                  <h3 className="text-[12px] font-medium text-[var(--ink-muted)]">
+                    同韵不同拼（写诗押韵 / 区分拼写规律）
+                  </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {family.sameSoundContrast.map((m) => (
                       <button

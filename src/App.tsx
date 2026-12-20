@@ -1,36 +1,56 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Compass, Layers, BookMarked, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react'
-import type { CurriculumUnit, NotebookWork, UserProgress, UserSettings } from './types'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  Compass,
+  Layers,
+  Search,
+  Feather,
+  SlidersHorizontal,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
+import type {
+  EditorDraft,
+  MasterLesson,
+  NotebookWork,
+  UserProgress,
+  UserSettings,
+  VocabEngineState,
+  VocabItem,
+} from './types'
 import { loadCmuDictionary } from './utils/phonicsEngine'
-import { createSrsCard, getDueCards, reviewSrsCard, type ReviewRating } from './utils/srs'
+import { getDueReviewLists, loadVocab10k } from './utils/vocabEngine'
+import { createSrsCard } from './utils/srs'
 import { ambientEngine } from './utils/audio'
 import { loadProgressFromIdb, loadProgressSync, saveProgress, todayDateStr } from './utils/storage'
-import { PathView } from './components/PathView'
+import { MasterPathView } from './components/MasterPathView'
+import { LessonPlayer } from './components/LessonPlayer'
+import { VocabEngineView } from './components/VocabEngineView'
 import { DecodeView } from './components/DecodeView'
-import { PracticeView } from './components/PracticeView'
-import { LessonRunner } from './components/LessonRunner'
+import { StudioAndLitView } from './components/StudioAndLitView'
 import { SettingsModal } from './components/SettingsModal'
 
-type TabId = 'path' | 'decode' | 'practice'
+type TabId = 'path' | 'vocab' | 'decode' | 'studio'
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgressSync())
   const [tab, setTab] = useState<TabId>('path')
-  const [activeUnit, setActiveUnit] = useState<CurriculumUnit | null>(null)
+  const [activeLesson, setActiveLesson] = useState<{ lesson: MasterLesson; startStep: number } | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   const [cmuMap, setCmuMap] = useState<Map<string, string> | null>(null)
   const [cmuReady, setCmuReady] = useState(false)
+  const [vocab10k, setVocab10k] = useState<VocabItem[]>([])
+  const [vocabReady, setVocabReady] = useState(false)
 
-  // Hydrate durable IndexedDB backup on iOS PWA if localStorage was evicted
+  // Hydrate durable IndexedDB backup on iOS PWA if localStorage was cleared
   useEffect(() => {
     let alive = true
     loadProgressFromIdb().then((idbProg) => {
       if (!alive || !idbProg) return
       setProgress((cur) => {
         if (
-          idbProg.completedUnits.length > cur.completedUnits.length ||
-          idbProg.totalReviews > cur.totalReviews
+          idbProg.completedLessons.length > cur.completedLessons.length ||
+          idbProg.vocab.masteredTotal > cur.vocab.masteredTotal
         ) {
           return idbProg
         }
@@ -42,7 +62,7 @@ export function App() {
     }
   }, [])
 
-  // Load 117,489-word offline CMU pronunciation & rhyme dictionary
+  // Load 117,489-word offline CMU dictionary + 10,000-word progressive corpus in parallel
   useEffect(() => {
     let alive = true
     loadCmuDictionary().then((map) => {
@@ -50,12 +70,23 @@ export function App() {
       setCmuMap(map)
       setCmuReady(map.size > 0)
     })
+    loadVocab10k().then((items) => {
+      if (!alive) return
+      setVocab10k(items)
+      setVocabReady(items.length > 0)
+    })
     return () => {
       alive = false
     }
   }, [])
 
-  // Apply paper / sage / night theme to document root
+  const vocabByWord = useMemo(() => {
+    const m = new Map<string, VocabItem>()
+    for (const item of vocab10k) m.set(item.word.toLowerCase(), item)
+    return m
+  }, [vocab10k])
+
+  // Apply theme
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', progress.settings.theme)
   }, [progress.settings.theme])
@@ -81,29 +112,68 @@ export function App() {
     return prev.studyDays.includes(today) ? prev.studyDays : [...prev.studyDays, today]
   }
 
-  const handleCompleteUnit = useCallback(
-    (unit: CurriculumUnit) => {
+  const handleOpenLesson = useCallback(
+    (lesson: MasterLesson, resetToStart = false) => {
+      const savedIdx = resetToStart ? 0 : (progress.lessonCheckpoints[lesson.id]?.stepIdx ?? 0)
+      commitProgress((prev) => ({
+        ...prev,
+        lastActiveLessonId: lesson.id,
+        lessonCheckpoints: resetToStart
+          ? { ...prev.lessonCheckpoints, [lesson.id]: { stepIdx: 0, updatedAt: Date.now() } }
+          : prev.lessonCheckpoints,
+      }))
+      setActiveLesson({ lesson, startStep: savedIdx })
+    },
+    [progress.lessonCheckpoints, commitProgress]
+  )
+
+  const handleSaveCheckpoint = useCallback(
+    (lessonId: string, stepIdx: number) => {
       commitProgress((prev) => {
-        const completedUnits = prev.completedUnits.includes(unit.id)
-          ? prev.completedUnits
-          : [...prev.completedUnits, unit.id]
-        const nextDeck = { ...prev.srsDeck }
-        // Auto-add the unit's learned words into spaced repetition deck
-        for (const kw of unit.keyWords) {
-          const key = kw.word.toLowerCase()
-          if (!nextDeck[key]) {
-            const card = createSrsCard(key, kw.zh, kw.coreImage)
-            card.customExample = kw.example
-            nextDeck[key] = card
-          }
+        const existing = prev.lessonCheckpoints[lessonId]
+        if (existing && existing.stepIdx === stepIdx && prev.lastActiveLessonId === lessonId) {
+          return prev
         }
         return {
           ...prev,
-          completedUnits,
-          srsDeck: nextDeck,
+          lastActiveLessonId: lessonId,
+          lessonCheckpoints: {
+            ...prev.lessonCheckpoints,
+            [lessonId]: { stepIdx, updatedAt: Date.now() },
+          },
+        }
+      })
+    },
+    [commitProgress]
+  )
+
+  const handleCompleteLesson = useCallback(
+    (lesson: MasterLesson) => {
+      commitProgress((prev) => {
+        const completedLessons = prev.completedLessons.includes(lesson.id)
+          ? prev.completedLessons
+          : [...prev.completedLessons, lesson.id]
+        const nextCheckpoints = { ...prev.lessonCheckpoints }
+        delete nextCheckpoints[lesson.id]
+        return {
+          ...prev,
+          completedLessons,
+          lessonCheckpoints: nextCheckpoints,
+          lastActiveLessonId: null,
           studyDays: recordStudyDay(prev),
         }
       })
+    },
+    [commitProgress]
+  )
+
+  const handleUpdateVocab = useCallback(
+    (updater: (prev: VocabEngineState) => VocabEngineState) => {
+      commitProgress((prev) => ({
+        ...prev,
+        vocab: { ...updater(prev.vocab), lastVocabDate: todayDateStr() },
+        studyDays: recordStudyDay(prev),
+      }))
     },
     [commitProgress]
   )
@@ -125,32 +195,9 @@ export function App() {
     [commitProgress]
   )
 
-  const handleRemoveSrsWord = useCallback(
-    (word: string) => {
-      commitProgress((prev) => {
-        const nextDeck = { ...prev.srsDeck }
-        delete nextDeck[word]
-        return { ...prev, srsDeck: nextDeck }
-      })
-    },
-    [commitProgress]
-  )
-
-  const handleRateCard = useCallback(
-    (word: string, rating: ReviewRating) => {
-      commitProgress((prev) => {
-        const existing = prev.srsDeck[word]
-        if (!existing) return prev
-        const updated = reviewSrsCard(existing, rating)
-        return {
-          ...prev,
-          srsDeck: { ...prev.srsDeck, [word]: updated },
-          reviewedToday: prev.reviewedToday + 1,
-          totalReviews: prev.totalReviews + 1,
-          lastStudyDate: todayDateStr(),
-          studyDays: recordStudyDay(prev),
-        }
-      })
+  const handleUpdateDraft = useCallback(
+    (draft: EditorDraft) => {
+      commitProgress((prev) => ({ ...prev, editorDraft: draft }))
     },
     [commitProgress]
   )
@@ -204,18 +251,20 @@ export function App() {
     [commitProgress]
   )
 
-  const dueCount = getDueCards(progress.srsDeck).length
+  const dueListsCount = getDueReviewLists(progress.vocab).length
 
-  // Full-screen distraction-free lesson mode
-  if (activeUnit) {
+  // Full-screen auto-resuming lesson player
+  if (activeLesson) {
     return (
       <div className="min-h-full bg-[var(--bg)] text-[var(--ink)]">
-        <LessonRunner
-          unit={activeUnit}
+        <LessonPlayer
+          lesson={activeLesson.lesson}
+          initialStepIdx={activeLesson.startStep}
           settings={progress.settings}
           cmuMap={cmuMap}
-          onClose={() => setActiveUnit(null)}
-          onComplete={handleCompleteUnit}
+          onSaveCheckpoint={handleSaveCheckpoint}
+          onComplete={handleCompleteLesson}
+          onClose={() => setActiveLesson(null)}
           onSaveWork={(w) => handleSaveWork(w)}
         />
       </div>
@@ -229,7 +278,7 @@ export function App() {
         <div className="max-w-md mx-auto px-5 h-12 flex items-center justify-between">
           <div className="flex items-baseline gap-2">
             <span className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">语脉</span>
-            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow</span>
+            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow 3.0</span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -240,7 +289,7 @@ export function App() {
                   ambient: progress.settings.ambient === 'off' ? 'rain' : 'off',
                 })
               }
-              aria-label="切换放松雨声"
+              aria-label="切换放松背景雨声"
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
                 progress.settings.ambient !== 'off'
                   ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
@@ -266,10 +315,27 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Main Active Tab */}
       <main className="flex-1 max-w-md w-full mx-auto px-5 pt-5 pb-24">
         {tab === 'path' && (
-          <PathView progress={progress} onStartUnit={(unit) => setActiveUnit(unit)} />
+          <MasterPathView
+            progress={progress}
+            onOpenLesson={handleOpenLesson}
+            onJumpToVocab={() => setTab('vocab')}
+          />
+        )}
+
+        {tab === 'vocab' && (
+          <VocabEngineView
+            progress={progress}
+            vocab10k={vocab10k}
+            vocabReady={vocabReady}
+            cmuMap={cmuMap}
+            onUpdateVocab={handleUpdateVocab}
+            onAddHardToSrs={(item) =>
+              handleAddSrsWord(item.word, item.zh, item.rootHint || item.tag)
+            }
+          />
         )}
 
         {tab === 'decode' && (
@@ -277,6 +343,7 @@ export function App() {
             progress={progress}
             cmuMap={cmuMap}
             cmuReady={cmuReady}
+            vocabByWord={vocabByWord}
             onAddSrsWord={handleAddSrsWord}
             onWordDecoded={() =>
               commitProgress((prev) => ({
@@ -287,26 +354,25 @@ export function App() {
           />
         )}
 
-        {tab === 'practice' && (
-          <PracticeView
+        {tab === 'studio' && (
+          <StudioAndLitView
             progress={progress}
             cmuMap={cmuMap}
-            onRateCard={handleRateCard}
-            onAddSrsWord={handleAddSrsWord}
-            onRemoveSrsWord={handleRemoveSrsWord}
+            onUpdateDraft={handleUpdateDraft}
             onSaveWork={handleSaveWork}
             onDeleteWork={handleDeleteWork}
           />
         )}
       </main>
 
-      {/* Clean 3-Tab iOS Bottom Navigation */}
+      {/* Crisp 4-Tab iOS Bottom Navigation */}
       <nav className="fixed bottom-0 inset-x-0 z-30 bg-[var(--bg)]/92 backdrop-blur-md border-t border-[var(--border)] safe-bottom">
-        <div className="max-w-md mx-auto grid grid-cols-3 h-15 px-4">
+        <div className="max-w-md mx-auto grid grid-cols-4 h-15 px-3">
           {[
-            { id: 'path' as TabId, label: '路线', icon: Compass },
-            { id: 'decode' as TabId, label: '拼词', icon: Layers },
-            { id: 'practice' as TabId, label: '巩固', icon: BookMarked, badge: dueCount },
+            { id: 'path' as TabId, label: '主线', icon: Compass },
+            { id: 'vocab' as TabId, label: '百词', icon: Layers, badge: dueListsCount },
+            { id: 'decode' as TabId, label: '解词', icon: Search },
+            { id: 'studio' as TabId, label: '读写', icon: Feather },
           ].map((item) => {
             const Icon = item.icon
             const active = tab === item.id
@@ -323,7 +389,7 @@ export function App() {
                   <Icon className="w-5 h-5" strokeWidth={active ? 2.1 : 1.7} />
                   {item.badge && item.badge > 0 ? (
                     <span className="absolute -top-1 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--warm)] text-white text-[10px] font-semibold flex items-center justify-center">
-                      {item.badge > 99 ? '99' : item.badge}
+                      {item.badge}
                     </span>
                   ) : null}
                 </div>
@@ -334,7 +400,7 @@ export function App() {
         </div>
       </nav>
 
-      {/* Slim Settings Sheet */}
+      {/* Settings Sheet */}
       <SettingsModal
         open={settingsOpen}
         progress={progress}

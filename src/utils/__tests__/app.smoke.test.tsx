@@ -1,67 +1,91 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import App from '../../App'
 
-describe('LingoFlow v2 Interactive App Smoke & Flow', () => {
+const MOCK_VOCAB_TSV = Array.from({ length: 120 }, (_, i) => {
+  const words = ['evidence', 'light', 'nature', 'letter', 'clarity', 'prospect', 'respect', 'bridge', 'simple', 'moment']
+  const w = i < words.length ? words[i] : `word${i}`
+  return `${w}\t/test/\tn. 释义${i}\t1\t牛津核心\t拉丁词根 vid = 看见`
+}).join('\n')
+
+describe('LingoFlow v3 Persistent Progress, Resume, 100-Word Engine & Aesthetics', () => {
   afterEach(() => {
     cleanup()
   })
 
   beforeEach(() => {
     localStorage.clear()
+    window.scrollTo = vi.fn()
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        text: async () =>
-          'light\tL AY1 T\nnight\tN AY1 T\nbright\tB R AY1 T\nflight\tF L AY1 T\nsight\tS AY1 T\nmake\tM EY1 K\nnature\tN EY1 CH ER0\n',
+      vi.fn().mockImplementation((url: string) => {
+        if (String(url).includes('vocab-10k')) {
+          return Promise.resolve({ ok: true, text: async () => MOCK_VOCAB_TSV })
+        }
+        return Promise.resolve({
+          ok: true,
+          text: async () =>
+            'evidence\tEH1 V AH0 D AH0 N S\nlight\tL AY1 T\nnight\tN AY1 T\nbright\tB R AY1 T\nnature\tN EY1 CH ER0\n',
+        })
       })
     )
   })
 
-  it('renders the streamlined 3-tab shell and launches Unit 1 interactive session', () => {
+  it('auto-saves exact lesson step checkpoint and resumes without restarting from zero', () => {
+    const { unmount } = render(<App />)
+
+    // Enter Lesson 1 -> advance from Step 1 to Step 2
+    fireEvent.click(screen.getByRole('button', { name: /进入第 1 课/ }))
+    expect(screen.getByText(/文字只是声音的乐谱/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /看透原理了，验证一下/ }))
+    expect(screen.getByText(/用口腔物理规律判断/)).toBeTruthy()
+
+    // Exit mid-lesson and simulate full page reload on iPhone
+    fireEvent.click(screen.getByRole('button', { name: '退出并保存进度' }))
+    unmount()
+
     render(<App />)
+    const resumeBtn = screen.getByRole('button', { name: /继续上次进度（第 2\/3 节）/ })
+    expect(resumeBtn).toBeTruthy()
 
-    // Clean 3 bottom tabs only
-    expect(screen.getByRole('button', { name: '路线' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '拼词' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /巩固/ })).toBeTruthy()
-
-    // Hero CTA launches Unit 1
-    const startBtn = screen.getByRole('button', { name: /开始第 1 关/ })
-    fireEvent.click(startBtn)
-
-    // Step 1 of Unit 1: Phoneme Discover
-    expect(screen.getByText(/拼词用的是「音」，不是字母名/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /听清楚了，下一步/ }))
-
-    // Step 2 of Unit 1: Word Chaining (cat -> hat)
-    expect(screen.getByText(/每次只换 1 个音盒/)).toBeTruthy()
-    expect(screen.getByText(/换掉开头音/)).toBeTruthy()
+    // Clicking resume lands directly on Step 2 (NEVER restarts at Step 1!)
+    fireEvent.click(resumeBtn)
+    expect(screen.getByText(/用口腔物理规律判断/)).toBeTruthy()
   })
 
-  it('decodes unfamiliar words into sound boxes and opens 30s spelling drill', async () => {
+  it('persists exact per-word cursor inside 100-word List across reload', async () => {
+    const { unmount } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: '百词' }))
+
+    const startListBtn = await waitFor(() =>
+      screen.getByRole('button', { name: /开始 List 1（100 词微循环）/ })
+    )
+    fireEvent.click(startListBtn)
+
+    // Advance 2 words
+    fireEvent.click(screen.getByRole('button', { name: /看懂了，下一个/ }))
+    fireEvent.click(screen.getByRole('button', { name: /看懂了，下一个/ }))
+    fireEvent.click(screen.getByRole('button', { name: '退出并保存断点' }))
+    unmount()
+
+    // Reopen app -> resumes directly at Word 3!
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: '拼词' }))
-
-    expect(screen.getByText('陌生词拆音拼写')).toBeTruthy()
-    const drillBtn = screen.getByRole('button', { name: /用音素盒 30 秒练会拼写/ })
-    fireEvent.click(drillBtn)
-
-    expect(screen.getByText('1 音块拼盒')).toBeTruthy()
-    expect(screen.getByText('2 听音盲拼')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '百词' }))
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /从第 3 词原地继续/ })).toBeTruthy()
+    })
   })
 
-  it('switches cleanly between Active Retrieval Review and Essay/Poetry Studio', () => {
+  it('shows First-Principles WHY panel in Decoder and Literary Aesthetics in Studio', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: /巩固/ }))
 
-    expect(screen.getByText('主动回想复习')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '音盒听写' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '解词' }))
+    expect(screen.getByText(/底层原理：为什么要这样拆、这样读、是这个意思？/)).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: '文章与诗' }))
-    expect(screen.getByRole('button', { name: '英文诗' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '富兰克林仿写' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '读写' }))
+    fireEvent.click(screen.getByRole('button', { name: '文学精读与美学' }))
+    expect(screen.getByText(/原版文学精读 × 中西美学对照/)).toBeTruthy()
+    expect(screen.getByText(/对照唐诗 · 贾岛《寻隐者不遇》/)).toBeTruthy()
   })
 })

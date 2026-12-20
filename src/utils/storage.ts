@@ -1,8 +1,8 @@
-import type { UserProgress, UserSettings } from '../types'
+import type { UserProgress, UserSettings, VocabEngineState } from '../types'
 import { createSrsCard } from './srs'
 
-const STORAGE_KEY = 'lingoflow_progress_v2'
-const LEGACY_V1_KEY = 'lingoflow_progress_v1'
+const STORAGE_KEY = 'lingoflow_progress_v3'
+const LEGACY_V2_KEY = 'lingoflow_progress_v2'
 const DB_NAME = 'lingoflow_idb'
 const STORE_NAME = 'kv'
 
@@ -14,6 +14,13 @@ export function todayDateStr(): string {
   return `${y}-${m}-${day}`
 }
 
+export function daysSinceStart(startDateStr: string): number {
+  const start = new Date(`${startDateStr}T00:00:00`)
+  const now = new Date(`${todayDateStr()}T00:00:00`)
+  const diff = Math.floor((now.getTime() - start.getTime()) / (24 * 60 * 60 * 1000))
+  return Math.max(1, diff + 1)
+}
+
 export const DEFAULT_SETTINGS: UserSettings = {
   theme: 'paper',
   accent: 'en-US',
@@ -23,41 +30,63 @@ export const DEFAULT_SETTINGS: UserSettings = {
   chimeEnabled: true,
 }
 
-const STARTER_WORDS: { word: string; zh: string; note: string; example: string }[] = [
-  { word: 'light', zh: '光；点亮；轻盈的', note: '3 个音盒 [l][igh][t]，gh 静音', example: 'Soft light fills the room.' },
-  { word: 'time', zh: '时间；时刻', note: '哑音 e 把 i 拉长读 /aɪ/', example: 'Take your time and breathe.' },
-  { word: 'make', zh: '做出；让…发生', note: '哑音 e 把 a 拉长读 /eɪ/', example: 'I make tea every morning.' },
-  { word: 'home', zh: '家；归属之地', note: '哑音 e 把 o 拉长读 /oʊ/', example: 'Walk slowly back home.' },
-  { word: 'quiet', zh: '安静的；沉静的', note: 'qu 连体读 /kw/，双音节 qui-et', example: 'A quiet night calms the mind.' },
-  { word: 'night', zh: '夜晚', note: '同 light 词族：n + igh + t', example: 'The stars shine bright at night.' },
-]
+export function createDefaultVocabState(): VocabEngineState {
+  return {
+    dailyTarget: 100,
+    activeListNumber: 1,
+    lists: {},
+    masteredTotal: 0,
+    todayStudiedCount: 0,
+    todayReviewedCount: 0,
+    lastVocabDate: todayDateStr(),
+  }
+}
 
 export function createDefaultProgress(): UserProgress {
-  const deck: UserProgress['srsDeck'] = {}
-  for (const w of STARTER_WORDS) {
-    const card = createSrsCard(w.word, w.zh, w.note)
-    card.customExample = w.example
-    deck[w.word] = card
+  const today = todayDateStr()
+  const starterDeck: UserProgress['srsDeck'] = {
+    evidence: {
+      ...createSrsCard('evidence', '证据；根据；迹象', '拉丁词根 vid/vis(看见) + e-(出来) → 让人一眼看见的东西'),
+      customExample: 'Clear evidence supports your conclusion.',
+    },
+    light: {
+      ...createSrsCard('light', '光；轻的；点亮', '古英语历史静音 gh 拉长 i → [l][igh][t]'),
+      customExample: 'Morning light falls across the desk.',
+    },
+    nature: {
+      ...createSrsCard('nature', '自然；本性', 'V·CV 开音节切法 na|ture + 拉丁尾 -ture (/tʃər/)'),
+      customExample: 'Nature follows clear underlying laws.',
+    },
   }
+
   return {
-    completedUnits: [],
+    planStartDate: today,
+    completedLessons: [],
+    lessonCheckpoints: {},
+    lastActiveLessonId: null,
+    vocab: createDefaultVocabState(),
     reviewedToday: 0,
-    lastStudyDate: todayDateStr(),
+    lastStudyDate: today,
     totalReviews: 0,
     totalWordsDecoded: 0,
     studyDays: [],
-    srsDeck: deck,
+    srsDeck: starterDeck,
     notebook: [
       {
-        id: 'welcome-haiku',
-        type: 'poem',
-        poetryForm: 'haiku',
-        title: '窗边微光（示例俳句 5-7-5）',
-        content: 'Quiet morning light\nSoftly wakes the sleeping words\nNow my voice begins',
+        id: 'welcome-letter',
+        type: 'letter',
+        title: '第 30 天目标范本 · 给远方朋友的一封信',
+        content:
+          'Dear Alex,\n\nI am writing to share a quiet milestone: after thirty days of focused study, I can finally write to you in English with clear structure.\n\nInstead of memorizing isolated rules, I started from how English sounds and sentences actually work beneath the surface. Every morning feels calmer now.\n\nWarmly,\nMe',
         createdAt: Date.now(),
         updatedAt: Date.now(),
       },
     ],
+    editorDraft: {
+      type: 'letter',
+      title: '',
+      content: '',
+    },
     settings: { ...DEFAULT_SETTINGS },
   }
 }
@@ -65,12 +94,40 @@ export function createDefaultProgress(): UserProgress {
 function normalizeProgress(raw: Partial<UserProgress> & Record<string, unknown>): UserProgress {
   const base = createDefaultProgress()
   const today = todayDateStr()
-
   const rawSettings = (raw.settings ?? {}) as Partial<UserSettings>
+  const rawVocab = (raw.vocab ?? {}) as Partial<VocabEngineState>
+
+  const vocab: VocabEngineState = {
+    dailyTarget:
+      rawVocab.dailyTarget === 150 || rawVocab.dailyTarget === 200 ? rawVocab.dailyTarget : 100,
+    activeListNumber:
+      typeof rawVocab.activeListNumber === 'number' && rawVocab.activeListNumber >= 1
+        ? rawVocab.activeListNumber
+        : 1,
+    lists: rawVocab.lists && typeof rawVocab.lists === 'object' ? rawVocab.lists : {},
+    masteredTotal: typeof rawVocab.masteredTotal === 'number' ? rawVocab.masteredTotal : 0,
+    todayStudiedCount:
+      rawVocab.lastVocabDate === today && typeof rawVocab.todayStudiedCount === 'number'
+        ? rawVocab.todayStudiedCount
+        : 0,
+    todayReviewedCount:
+      rawVocab.lastVocabDate === today && typeof rawVocab.todayReviewedCount === 'number'
+        ? rawVocab.todayReviewedCount
+        : 0,
+    lastVocabDate: today,
+  }
+
   const merged: UserProgress = {
-    completedUnits: Array.isArray(raw.completedUnits) ? raw.completedUnits : [],
-    reviewedToday: typeof raw.reviewedToday === 'number' ? raw.reviewedToday : 0,
-    lastStudyDate: typeof raw.lastStudyDate === 'string' ? raw.lastStudyDate : today,
+    planStartDate: typeof raw.planStartDate === 'string' ? raw.planStartDate : today,
+    completedLessons: Array.isArray(raw.completedLessons) ? raw.completedLessons : [],
+    lessonCheckpoints:
+      raw.lessonCheckpoints && typeof raw.lessonCheckpoints === 'object'
+        ? (raw.lessonCheckpoints as UserProgress['lessonCheckpoints'])
+        : {},
+    lastActiveLessonId: typeof raw.lastActiveLessonId === 'string' ? raw.lastActiveLessonId : null,
+    vocab,
+    reviewedToday: raw.lastStudyDate === today && typeof raw.reviewedToday === 'number' ? raw.reviewedToday : 0,
+    lastStudyDate: today,
     totalReviews: typeof raw.totalReviews === 'number' ? raw.totalReviews : 0,
     totalWordsDecoded: typeof raw.totalWordsDecoded === 'number' ? raw.totalWordsDecoded : 0,
     studyDays: Array.isArray(raw.studyDays) ? raw.studyDays : [],
@@ -79,10 +136,23 @@ function normalizeProgress(raw: Partial<UserProgress> & Record<string, unknown>)
       Array.isArray(raw.notebook) && raw.notebook.length > 0
         ? (raw.notebook as UserProgress['notebook']).map((n) => ({
             ...n,
-            type: n.type === 'poem' ? 'poem' : 'essay',
-            poetryForm: n.poetryForm === 'haiku' || n.poetryForm === 'quatrain' ? n.poetryForm : 'free',
+            type: n.type === 'poem' ? 'poem' : n.type === 'letter' ? 'letter' : 'essay',
           }))
         : base.notebook,
+    editorDraft:
+      raw.editorDraft && typeof raw.editorDraft === 'object'
+        ? {
+            type:
+              (raw.editorDraft as UserProgress['editorDraft']).type === 'poem'
+                ? 'poem'
+                : (raw.editorDraft as UserProgress['editorDraft']).type === 'essay'
+                  ? 'essay'
+                  : 'letter',
+            title: String((raw.editorDraft as UserProgress['editorDraft']).title ?? ''),
+            content: String((raw.editorDraft as UserProgress['editorDraft']).content ?? ''),
+            editingId: (raw.editorDraft as UserProgress['editorDraft']).editingId,
+          }
+        : base.editorDraft,
     settings: {
       theme: rawSettings.theme ?? DEFAULT_SETTINGS.theme,
       accent: rawSettings.accent ?? DEFAULT_SETTINGS.accent,
@@ -93,10 +163,6 @@ function normalizeProgress(raw: Partial<UserProgress> & Record<string, unknown>)
     },
   }
 
-  if (merged.lastStudyDate !== today) {
-    merged.reviewedToday = 0
-    merged.lastStudyDate = today
-  }
   return merged
 }
 
@@ -123,12 +189,11 @@ export function loadProgressSync(): UserProgress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) return normalizeProgress(JSON.parse(raw))
-    // Migrate notebook & settings gracefully from v1 if present on user's iPhone
-    const legacy = localStorage.getItem(LEGACY_V1_KEY)
+    // Migrate notebook & settings cleanly from v2 if present on iPhone
+    const legacy = localStorage.getItem(LEGACY_V2_KEY)
     if (legacy) {
       const parsed = JSON.parse(legacy)
       return normalizeProgress({
-        srsDeck: parsed?.srsDeck,
         notebook: parsed?.notebook,
         settings: parsed?.settings,
         studyDays: parsed?.studyDays,
@@ -137,7 +202,7 @@ export function loadProgressSync(): UserProgress {
       })
     }
   } catch {
-    // ignore corrupted storage
+    // fallback to clean default
   }
   return createDefaultProgress()
 }
@@ -181,7 +246,7 @@ export function exportProgressJson(progress: UserProgress): string {
   return JSON.stringify(
     {
       app: 'LingoFlow',
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       progress,
     },
@@ -193,7 +258,7 @@ export function exportProgressJson(progress: UserProgress): string {
 export function parseImportedProgress(jsonText: string): UserProgress {
   const parsed = JSON.parse(jsonText)
   const payload = parsed?.progress ?? parsed
-  if (!payload || typeof payload !== 'object' || !('srsDeck' in payload)) {
+  if (!payload || typeof payload !== 'object') {
     throw new Error('备份文件格式不对，请选择语脉导出的 JSON 文件。')
   }
   return normalizeProgress(payload)

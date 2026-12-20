@@ -37,7 +37,7 @@ export interface RootFamily {
 }
 
 // ============================================================
-// Orthographic Mapping (Speech-to-Print Sound-Grapheme Boxes)
+// Orthographic Mapping & First-Principles Explanations
 // ============================================================
 
 export type SoundBoxKind =
@@ -49,14 +49,14 @@ export type SoundBoxKind =
   | 'chunk'
 
 export interface SoundBox {
-  grapheme: string        // exact letters from word, e.g. "igh", "sh", "t", "e"
-  ipa: string             // e.g. "/aɪ/", "/ʃ/", "/t/", "哑音"
-  speakCue: string        // clean TTS carrier sound (avoids reading letter names like "see-ay-tee")
+  grapheme: string
+  ipa: string
+  speakCue: string
   kind: SoundBoxKind
-  hint: string            // short 1-line Chinese cue
-  magicLinkTo?: number    // index of lengthened vowel when this is a trailing Magic-E
-  syllableIndex: number   // 0-based syllable index
-  stressed?: boolean      // true if in primary stressed syllable
+  hint: string
+  magicLinkTo?: number
+  syllableIndex: number
+  stressed?: boolean
 }
 
 export interface BoxSpellCheck {
@@ -68,8 +68,54 @@ export interface BoxSpellCheck {
   hint: string
 }
 
+export interface OrthographyPrinciple {
+  title: string
+  detail: string
+}
+
 // ============================================================
-// 12-Unit Progressive Interactive Curriculum (v2)
+// 10,000-Word Offline Corpus & Yang Peng 17-Day Rolling Engine
+// ============================================================
+
+export interface VocabItem {
+  index: number       // 0..9999
+  word: string
+  ipa: string
+  zh: string
+  band: 1 | 2 | 3 | 4 // 1:核心1000, 2:30天书信阅读3000, 3:六级原著6000, 4:专八文学10000
+  tag: string
+  rootHint: string
+}
+
+export type DailyVocabTarget = 100 | 150 | 200
+
+export interface ListProgressRecord {
+  listNumber: number           // 1-based List ID (each List = 100 words = 10 groups of 10)
+  studyCursor: number          // 0..100 exact saved position in Pass 1 (resume instantly!)
+  groupQuizPending: boolean    // true when 10-word micro-quiz is active
+  halfQuizPending: boolean     // true when 50-word / 100-word 30-min recap is active
+  hardWords: string[]          // words marked fuzzy/missed in this List
+  knownWords: string[]         // words recognized cleanly in this List
+  completedAt?: number         // timestamp when Pass 1 (all 100 words) finished
+  ebbinghausStage: number      // 0=未完, 1=待12h乱序, 2=待1天, 3=待2天, 4=待4天, 5=待7天, 6=待15天, 7=已固化
+  nextReviewAt?: number        // exact ms timestamp for next Ebbinghaus review
+  reviewCursor?: number        // saved cursor during an in-progress review session
+  reviewOrder?: string[]       // persisted shuffled word order for active review session
+  updatedAt: number
+}
+
+export interface VocabEngineState {
+  dailyTarget: DailyVocabTarget
+  activeListNumber: number
+  lists: Record<number, ListProgressRecord>
+  masteredTotal: number
+  todayStudiedCount: number
+  todayReviewedCount: number
+  lastVocabDate: string
+}
+
+// ============================================================
+// 5-Stage 15-Lesson First-Principles Curriculum (Day 1 -> 180)
 // ============================================================
 
 export type SceneArtId =
@@ -86,170 +132,156 @@ export type SceneArtId =
   | 'arrow-essay'
   | 'moon-haiku'
 
-export interface TargetWordCard {
-  word: string
-  zh: string
-  coreImage: string
-  ipa: string
-  boxes: { grapheme: string; ipa: string; speakCue: string; kind: SoundBoxKind; hint: string; magicLinkTo?: number }[]
-  example: string
-  exampleZh: string
-}
-
-export interface PhonemeDiscoverStep {
-  type: 'phoneme-discover'
+export interface PrincipleCardStep {
+  type: 'principle'
   label: string
   title: string
-  insight: string
-  cards: {
-    grapheme: string
-    ipa: string
-    speakCue: string
-    cueZh: string
-    sampleWord: string
-    sampleZh: string
-    contrastWord?: string
-    contrastZh?: string
+  coreWhy: string          // Clear first-principles explanation of WHY
+  masterRef: string        // e.g. "赖世雄语音法 · 口腔物理" / "旋元佑《语法俱乐部》"
+  keyPoints: {
+    head: string
+    body: string
+    example?: string
+    speak?: string
   }[]
+  comparison?: {
+    leftTitle: string
+    rightTitle: string
+    rows: [string, string][]
+  }
 }
 
-export interface WordChainStep {
-  type: 'word-chain'
-  label: string
-  title: string
-  insight: string
-  links: {
-    word: string
-    zh: string
-    ipa: string
-    slots: string[]            // e.g. ['c', 'a', 't'] or ['l', 'igh', 't']
-    changedSlotIndex?: number  // index swapped from previous word
-    promptZh?: string          // e.g. "换掉开头，拼出「帽子」"
-    options?: string[]         // tile choices for changedSlotIndex
-  }[]
-}
-
-export interface SoundSpellStep {
-  type: 'sound-spell'
-  label: string
-  title: string
-  insight: string
-  words: TargetWordCard[]
-}
-
-export interface MorphemeLegoStep {
-  type: 'morpheme-lego'
-  label: string
-  title: string
-  insight: string
-  mode: 'slice' | 'snap'
-  // For 'slice' mode: tap split boundary in long words
-  sliceItems?: {
-    word: string
-    ipa: string
-    zh: string
-    parts: string[] // e.g. ['na', 'ture']
-    tip: string
-  }[]
-  // For 'snap' mode: combine prefix + root -> word
-  snapItems?: {
-    root: string
-    rootZh: string
-    prefix: string
-    prefixZh: string
-    resultWord: string
-    resultZh: string
-    ipa: string
-    options: { prefix: string; zh: string }[]
-    memoryHook: string
-  }[]
-}
-
-export interface StoryAcquireStep {
-  type: 'story-acquire'
-  label: string
-  title: string
-  scene: SceneArtId
-  insight: string
-  lines: {
-    en: string
-    zh: string
-    targetWord: string // word inside `en` to highlight and blank out in cloze phase
-  }[]
-  words: {
-    word: string
-    zh: string
-    coreImage: string
-    ipa: string
-  }[]
-}
-
-export interface ChoiceCompareStep {
-  type: 'choice-compare'
+export interface RuleDeduceStep {
+  type: 'rule-deduce'
   label: string
   title: string
   insight: string
   items: {
-    promptZh: string
-    visualCue: string
-    options: { text: string; note: string; correct: boolean }[]
-    speakAnswer?: string
+    question: string
+    hint: string
+    speakPrompt?: string
+    options: { text: string; why: string; correct: boolean }[]
   }[]
 }
 
-export interface SentenceBuildStep {
-  type: 'sentence-build'
+export interface SyllableCutStep {
+  type: 'syllable-cut'
   label: string
   title: string
   insight: string
+  items: {
+    word: string
+    ipa: string
+    zh: string
+    parts: string[]
+    lawName: string    // e.g. "铁律一：V·CV 开音节切法"
+    whySplit: string   // Explicit explanation of WHY it cuts right here
+  }[]
+}
+
+export interface RootDissectStep {
+  type: 'root-dissect'
+  label: string
+  title: string
+  insight: string
+  items: {
+    root: string
+    origin: string
+    rootMeaning: string
+    prefix: string
+    prefixMeaning: string
+    word: string
+    ipa: string
+    zh: string
+    options: { prefix: string; meaning: string }[]
+    whyMeaning: string
+  }[]
+}
+
+export interface SyntaxBuildStep {
+  type: 'syntax-build'
+  label: string
+  title: string
+  insight: string
+  formulaBanner: string // e.g. "主干 [S + V + O] → 地点/方式 → 时间"
   rounds: {
     cnPrompt: string
-    hint: string
-    chunks: string[]       // in correct order
-    distractors?: string[] // optional 1 distractor
-    connectedView?: string // optional connected speech notation
+    structureTip: string
+    chunks: string[]
+    whyOrder: string
   }[]
 }
 
-export interface FranklinWriteStep {
-  type: 'franklin-write'
+export interface GuidedWriteStep {
+  type: 'guided-write'
   label: string
   title: string
   insight: string
-  mode: 'prose' | 'haiku'
+  mode: 'letter' | 'prose' | 'poem'
   modelTitle: string
   modelText: string
   modelZh: string
+  architectureNotes: string[]
   cuesZh: string[]
   starterHint: string
 }
 
-export type LessonStep =
-  | PhonemeDiscoverStep
-  | WordChainStep
-  | SoundSpellStep
-  | MorphemeLegoStep
-  | StoryAcquireStep
-  | ChoiceCompareStep
-  | SentenceBuildStep
-  | FranklinWriteStep
+export type MasterStep =
+  | PrincipleCardStep
+  | RuleDeduceStep
+  | SyllableCutStep
+  | RootDissectStep
+  | SyntaxBuildStep
+  | GuidedWriteStep
 
-export interface CurriculumUnit {
+export interface MasterLesson {
   id: string
   number: number
-  stage: 1 | 2 | 3 | 4
-  stageName: string
+  stage: 1 | 2 | 3 | 4 | 5
+  stageLabel: string
+  dayRange: string        // e.g. "Day 1–2"
+  masterMethod: string    // e.g. "赖世雄语音 + 口腔物理"
   title: string
   subtitle: string
-  methodTag: string
   minutes: number
   scene: SceneArtId
-  keyWords: TargetWordCard[]
-  steps: LessonStep[]
+  steps: MasterStep[]
+}
+
+export interface LessonCheckpoint {
+  stepIdx: number
+  updatedAt: number
 }
 
 // ============================================================
-// SRS, Notebook & Settings
+// Literary Dissection & Chinese-English Comparative Aesthetics
+// ============================================================
+
+export interface LiterarySentence {
+  en: string
+  zh: string
+  backbone: string        // 旋元佑主干透视: S + V + O
+  modifiers: string       // 修饰层与从句逻辑
+  aestheticWhy: string    // 为什么美 & 中英文美学差异
+}
+
+export interface LiteraryWork {
+  id: string
+  stageLabel: string      // e.g. "30天原版书入门" / "专八文学精读" / "母语美学对照"
+  title: string
+  author: string
+  theme: string
+  coreContrast: string    // 中英文底层逻辑与审美核心对比
+  cnParallel?: {          // Optional classical Chinese parallel (e.g. Tang poem!)
+    title: string
+    text: string
+    compareNote: string
+  }
+  sentences: LiterarySentence[]
+}
+
+// ============================================================
+// Persistent User State (Zero Data Loss, Auto-Resume Everything)
 // ============================================================
 
 export interface SrsCard {
@@ -267,12 +299,19 @@ export interface SrsCard {
 
 export interface NotebookWork {
   id: string
-  type: 'essay' | 'poem'
+  type: 'letter' | 'essay' | 'poem'
   title: string
   content: string
   poetryForm?: 'free' | 'haiku' | 'quatrain'
   createdAt: number
   updatedAt: number
+}
+
+export interface EditorDraft {
+  type: 'letter' | 'essay' | 'poem'
+  title: string
+  content: string
+  editingId?: string
 }
 
 export interface UserSettings {
@@ -285,13 +324,18 @@ export interface UserSettings {
 }
 
 export interface UserProgress {
-  completedUnits: string[]
+  planStartDate: string                         // YYYY-MM-DD (computes Day 1..180!)
+  completedLessons: string[]
+  lessonCheckpoints: Record<string, LessonCheckpoint> // Auto-saves exact step inside EVERY lesson!
+  lastActiveLessonId: string | null
+  vocab: VocabEngineState                       // Full 10,000-word Yang Peng 17-day rolling state!
   reviewedToday: number
   lastStudyDate: string
   totalReviews: number
   totalWordsDecoded: number
   studyDays: string[]
-  srsDeck: Record<string, SrsCard>
+  srsDeck: Record<string, SrsCard>              // Personal collected/hard words from Decoder & Reading
   notebook: NotebookWork[]
+  editorDraft: EditorDraft                      // Auto-saves unfinished writing draft!
   settings: UserSettings
 }
