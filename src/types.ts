@@ -8,91 +8,17 @@ export interface LexiconEntry {
   word: string
   ipa: string
   syllables: string[]
-  stressIndex: number // 0-based primary stressed syllable
+  stressIndex: number
   pos: string
   level: CefrLevel
   zh: string
-  coreImage: string // 底层核心画面/意象
-  phonicsNote: string // 拼读拆解提示
-  rootNote?: string // 词根词缀拆解
+  coreImage: string
+  phonicsNote: string
+  rootNote?: string
   example: string
   exampleZh: string
   collocations: string[]
-  nuance?: string // 母语级语感/同义辨析
-}
-
-export interface LetterCard {
-  letter: string
-  nameIpa: string
-  soundIpa: string
-  soundHint: string // 中文直白口型提示
-  mouthTip: string // 口腔发音动作
-  isVowel: boolean
-  shortExample: { word: string; zh: string; highlight: string }
-  longExample?: { word: string; zh: string; highlight: string }
-  trapNote: string // 中国学习者最常踩的坑
-}
-
-export interface PhonemeItem {
-  symbol: string
-  category: 'short-vowel' | 'long-vowel' | 'diphthong' | 'r-vowel' | 'voiced-cons' | 'voiceless-cons'
-  spellings: string[]
-  examples: { word: string; zh: string }[]
-  mouthTip: string
-  pairSymbol?: string // 清浊或长短对照
-}
-
-export interface PhonicsLesson {
-  id: string
-  step: number
-  stage: 'Stage 0' | 'Stage 1' | 'Stage 2'
-  title: string
-  subtitle: string
-  coreRule: string
-  whyItWorks: string
-  patterns: {
-    pattern: string
-    sound: string
-    tip: string
-    words: { word: string; split: string; ipa: string; zh: string }[]
-  }[]
-  contrastPairs?: { left: string; right: string; note: string }[]
-  miniQuiz: {
-    prompt: string
-    targetWord: string
-    options: string[]
-    answerIndex: number
-    explain: string
-  }[]
-}
-
-export interface LogicLesson {
-  id: string
-  step: number
-  title: string
-  subtitle: string
-  coreInsight: string
-  cnVsEn: {
-    cnThinking: string
-    wrongLiteral: string
-    nativeWay: string
-    why: string
-  }[]
-  interactiveType?: 'tense-grid' | 'preposition-space' | 'lego-expander' | 'modal-meter' | 'none'
-  keyPatterns: {
-    formula: string
-    meaning: string
-    example: string
-    exampleZh: string
-    breakdown: string
-  }[]
-  practiceSentences: {
-    cnPrompt: string
-    hint: string
-    chunks: string[]
-    answer: string
-    logicNote: string
-  }[]
+  nuance?: string
 }
 
 export interface RootFamily {
@@ -110,52 +36,221 @@ export interface RootFamily {
   }[]
 }
 
-export interface ShadowingDialogue {
-  id: string
-  level: CefrLevel
-  category: 'daily' | 'logic' | 'story' | 'debate' | 'literary'
+// ============================================================
+// Orthographic Mapping (Speech-to-Print Sound-Grapheme Boxes)
+// ============================================================
+
+export type SoundBoxKind =
+  | 'consonant'
+  | 'vowel'
+  | 'digraph'
+  | 'r-vowel'
+  | 'silent'
+  | 'chunk'
+
+export interface SoundBox {
+  grapheme: string        // exact letters from word, e.g. "igh", "sh", "t", "e"
+  ipa: string             // e.g. "/aɪ/", "/ʃ/", "/t/", "哑音"
+  speakCue: string        // clean TTS carrier sound (avoids reading letter names like "see-ay-tee")
+  kind: SoundBoxKind
+  hint: string            // short 1-line Chinese cue
+  magicLinkTo?: number    // index of lengthened vowel when this is a trailing Magic-E
+  syllableIndex: number   // 0-based syllable index
+  stressed?: boolean      // true if in primary stressed syllable
+}
+
+export interface BoxSpellCheck {
+  index: number
+  expected: string
+  actual: string
+  ok: boolean
+  ipa: string
+  hint: string
+}
+
+// ============================================================
+// 12-Unit Progressive Interactive Curriculum (v2)
+// ============================================================
+
+export type SceneArtId =
+  | 'morning-cat'
+  | 'lamp-home'
+  | 'star-night'
+  | 'forest-path'
+  | 'cup-rain'
+  | 'prism-root'
+  | 'camera-order'
+  | 'bridge-space'
+  | 'sound-wave'
+  | 'river-prose'
+  | 'arrow-essay'
+  | 'moon-haiku'
+
+export interface TargetWordCard {
+  word: string
+  zh: string
+  coreImage: string
+  ipa: string
+  boxes: { grapheme: string; ipa: string; speakCue: string; kind: SoundBoxKind; hint: string; magicLinkTo?: number }[]
+  example: string
+  exampleZh: string
+}
+
+export interface PhonemeDiscoverStep {
+  type: 'phoneme-discover'
+  label: string
   title: string
-  titleZh: string
-  focusTip: string // 连读/弱读/重音观察点
-  lines: {
-    speaker?: string
-    text: string
-    connectedText: string // 标出连读弧线 ‿ 和重读大写/斜体提示
-    zh: string
-    rhythmNote: string
+  insight: string
+  cards: {
+    grapheme: string
+    ipa: string
+    speakCue: string
+    cueZh: string
+    sampleWord: string
+    sampleZh: string
+    contrastWord?: string
+    contrastZh?: string
   }[]
 }
 
-export interface PoemShowcase {
-  id: string
+export interface WordChainStep {
+  type: 'word-chain'
+  label: string
   title: string
-  author: string
-  year: string
-  form: string
-  level: CefrLevel
-  whyGreat: string
+  insight: string
+  links: {
+    word: string
+    zh: string
+    ipa: string
+    slots: string[]            // e.g. ['c', 'a', 't'] or ['l', 'igh', 't']
+    changedSlotIndex?: number  // index swapped from previous word
+    promptZh?: string          // e.g. "换掉开头，拼出「帽子」"
+    options?: string[]         // tile choices for changedSlotIndex
+  }[]
+}
+
+export interface SoundSpellStep {
+  type: 'sound-spell'
+  label: string
+  title: string
+  insight: string
+  words: TargetWordCard[]
+}
+
+export interface MorphemeLegoStep {
+  type: 'morpheme-lego'
+  label: string
+  title: string
+  insight: string
+  mode: 'slice' | 'snap'
+  // For 'slice' mode: tap split boundary in long words
+  sliceItems?: {
+    word: string
+    ipa: string
+    zh: string
+    parts: string[] // e.g. ['na', 'ture']
+    tip: string
+  }[]
+  // For 'snap' mode: combine prefix + root -> word
+  snapItems?: {
+    root: string
+    rootZh: string
+    prefix: string
+    prefixZh: string
+    resultWord: string
+    resultZh: string
+    ipa: string
+    options: { prefix: string; zh: string }[]
+    memoryHook: string
+  }[]
+}
+
+export interface StoryAcquireStep {
+  type: 'story-acquire'
+  label: string
+  title: string
+  scene: SceneArtId
+  insight: string
   lines: {
     en: string
     zh: string
-    craftNote?: string
+    targetWord: string // word inside `en` to highlight and blank out in cloze phase
+  }[]
+  words: {
+    word: string
+    zh: string
+    coreImage: string
+    ipa: string
   }[]
 }
 
-export interface EssayPrompt {
-  id: string
-  level: CefrLevel
+export interface ChoiceCompareStep {
+  type: 'choice-compare'
+  label: string
   title: string
-  promptZh: string
-  structure: {
-    step: string
-    label: string
-    starter: string
-    tip: string
+  insight: string
+  items: {
+    promptZh: string
+    visualCue: string
+    options: { text: string; note: string; correct: boolean }[]
+    speakAnswer?: string
   }[]
+}
+
+export interface SentenceBuildStep {
+  type: 'sentence-build'
+  label: string
+  title: string
+  insight: string
+  rounds: {
+    cnPrompt: string
+    hint: string
+    chunks: string[]       // in correct order
+    distractors?: string[] // optional 1 distractor
+    connectedView?: string // optional connected speech notation
+  }[]
+}
+
+export interface FranklinWriteStep {
+  type: 'franklin-write'
+  label: string
+  title: string
+  insight: string
+  mode: 'prose' | 'haiku'
+  modelTitle: string
   modelText: string
   modelZh: string
-  nativeUpgrades: { basic: string; native: string; why: string }[]
+  cuesZh: string[]
+  starterHint: string
 }
+
+export type LessonStep =
+  | PhonemeDiscoverStep
+  | WordChainStep
+  | SoundSpellStep
+  | MorphemeLegoStep
+  | StoryAcquireStep
+  | ChoiceCompareStep
+  | SentenceBuildStep
+  | FranklinWriteStep
+
+export interface CurriculumUnit {
+  id: string
+  number: number
+  stage: 1 | 2 | 3 | 4
+  stageName: string
+  title: string
+  subtitle: string
+  methodTag: string
+  minutes: number
+  scene: SceneArtId
+  keyWords: TargetWordCard[]
+  steps: LessonStep[]
+}
+
+// ============================================================
+// SRS, Notebook & Settings
+// ============================================================
 
 export interface SrsCard {
   word: string
@@ -167,14 +262,15 @@ export interface SrsCard {
   lapses: number
   customZh?: string
   customNote?: string
+  customExample?: string
 }
 
 export interface NotebookWork {
   id: string
-  type: 'essay' | 'poem' | 'journal'
+  type: 'essay' | 'poem'
   title: string
   content: string
-  poetryForm?: 'free' | 'haiku' | 'quatrain' | 'iambic'
+  poetryForm?: 'free' | 'haiku' | 'quatrain'
   createdAt: number
   updatedAt: number
 }
@@ -186,40 +282,16 @@ export interface UserSettings {
   speechRate: number
   ambient: AmbientSound
   chimeEnabled: boolean
-  dailyGoalCards: number
-  relaxBreathPrompt: boolean
-}
-
-export type FocusGoal = 'phonics' | 'accent' | 'logic' | 'speaking' | 'essay' | 'poetry'
-export type WeakSpot = 'vowels' | 'ending-e' | 'th-v-r' | 'chinglish' | 'articles-tense' | 'long-sentences'
-
-export interface LearningProfile {
-  startLevel: 'alphabet' | 'basic-words' | 'simple-sentences'
-  focusGoals: FocusGoal[]
-  weakSpots: WeakSpot[]
-  dailyMinutes: 5 | 10 | 20
-}
-
-export interface CustomPassage {
-  id: string
-  title: string
-  text: string
-  createdAt: number
 }
 
 export interface UserProgress {
-  completedPhonics: string[]
-  completedLogic: string[]
-  completedShadowing: string[]
-  completedRehab: string[]
+  completedUnits: string[]
   reviewedToday: number
-  lastStudyDate: string // YYYY-MM-DD
+  lastStudyDate: string
   totalReviews: number
   totalWordsDecoded: number
-  studyDays: string[] // unique YYYY-MM-DD dates (no streak guilt!)
+  studyDays: string[]
   srsDeck: Record<string, SrsCard>
   notebook: NotebookWork[]
-  customPassages: CustomPassage[]
-  profile: LearningProfile
   settings: UserSettings
 }

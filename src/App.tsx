@@ -1,373 +1,349 @@
-import { useEffect, useState } from 'react'
-import { Compass, Search, BookOpen, Feather, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Compass, Layers, BookMarked, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react'
+import type { CurriculumUnit, NotebookWork, UserProgress, UserSettings } from './types'
 import { loadCmuDictionary } from './utils/phonicsEngine'
-import {
-  loadProgressFromIdb,
-  loadProgressSync,
-  saveProgress,
-  todayDateStr,
-} from './utils/storage'
-import { createSrsCard, reviewSrsCard, type ReviewRating } from './utils/srs'
-import { ambientEngine, stopSpeaking } from './utils/audio'
-import { CORE_LEXICON } from './data/coreLexicon'
-import type {
-  AmbientSound,
-  CefrLevel,
-  CustomPassage,
-  LearningProfile,
-  NotebookWork,
-  UserProgress,
-  UserSettings,
-} from './types'
-import { TodayView } from './components/TodayView'
-import { DecoderView } from './components/DecoderView'
-import { LearnView } from './components/LearnView'
-import { WriteView } from './components/WriteView'
-import { ReviewView } from './components/ReviewView'
+import { createSrsCard, getDueCards, reviewSrsCard, type ReviewRating } from './utils/srs'
+import { ambientEngine } from './utils/audio'
+import { loadProgressFromIdb, loadProgressSync, saveProgress, todayDateStr } from './utils/storage'
+import { PathView } from './components/PathView'
+import { DecodeView } from './components/DecodeView'
+import { PracticeView } from './components/PracticeView'
+import { LessonRunner } from './components/LessonRunner'
 import { SettingsModal } from './components/SettingsModal'
 
-type MainTab = 'today' | 'decode' | 'learn' | 'write' | 'review'
+type TabId = 'path' | 'decode' | 'practice'
 
 export function App() {
-  const [tab, setTab] = useState<MainTab>('today')
-  const [learnInitialSub, setLearnInitialSub] = useState<'method' | 'chinese' | 'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'>('method')
-  const [decoderSeedWord, setDecoderSeedWord] = useState<string>('hope')
+  const [progress, setProgress] = useState<UserProgress>(() => loadProgressSync())
+  const [tab, setTab] = useState<TabId>('path')
+  const [activeUnit, setActiveUnit] = useState<CurriculumUnit | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
-  const [progress, setProgress] = useState<UserProgress>(() => loadProgressSync())
   const [cmuMap, setCmuMap] = useState<Map<string, string> | null>(null)
   const [cmuReady, setCmuReady] = useState(false)
-  const [swActive, setSwActive] = useState(false)
 
-  // Hydrate durable IndexedDB backup on iOS PWA if localStorage was ever cleared
+  // Hydrate durable IndexedDB backup on iOS PWA if localStorage was evicted
   useEffect(() => {
-    loadProgressFromIdb().then((idbData) => {
-      if (idbData && idbData.totalReviews > progress.totalReviews) {
-        setProgress(idbData)
-      }
+    let alive = true
+    loadProgressFromIdb().then((idbProg) => {
+      if (!alive || !idbProg) return
+      setProgress((cur) => {
+        if (
+          idbProg.completedUnits.length > cur.completedUnits.length ||
+          idbProg.totalReviews > cur.totalReviews
+        ) {
+          return idbProg
+        }
+        return cur
+      })
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      alive = false
+    }
   }, [])
 
-  // Load 117,489-word offline CMU pronunciation & rhyme table
+  // Load 117,489-word offline CMU pronunciation & rhyme dictionary
   useEffect(() => {
+    let alive = true
     loadCmuDictionary().then((map) => {
+      if (!alive) return
       setCmuMap(map)
-      setCmuReady(true)
+      setCmuReady(map.size > 0)
     })
-    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.ready
-        .then(() => setSwActive(true))
-        .catch(() => {})
+    return () => {
+      alive = false
     }
   }, [])
 
-  // Persist progress & sync theme/meta color
+  // Apply paper / sage / night theme to document root
   useEffect(() => {
-    saveProgress(progress)
-    const theme = progress.settings.theme
-    document.documentElement.setAttribute('data-theme', theme)
-    const metaTheme = document.querySelector('meta[name="theme-color"]')
-    if (metaTheme) {
-      metaTheme.setAttribute(
-        'content',
-        theme === 'night' ? '#121816' : theme === 'sage' ? '#EDF3EE' : '#F7F3EB'
-      )
+    document.documentElement.setAttribute('data-theme', progress.settings.theme)
+  }, [progress.settings.theme])
+
+  // Sync offline ambient soundscape
+  useEffect(() => {
+    ambientEngine.setMode(progress.settings.ambient)
+    return () => {
+      ambientEngine.stop()
     }
-  }, [progress])
+  }, [progress.settings.ambient])
 
-  // Stop speech when switching tabs
-  useEffect(() => {
-    stopSpeaking()
-  }, [tab])
+  const commitProgress = useCallback((updater: (prev: UserProgress) => UserProgress) => {
+    setProgress((prev) => {
+      const next = updater(prev)
+      saveProgress(next)
+      return next
+    })
+  }, [])
 
-  const markStudyDay = (prev: UserProgress): string[] => {
+  const recordStudyDay = (prev: UserProgress): string[] => {
     const today = todayDateStr()
     return prev.studyDays.includes(today) ? prev.studyDays : [...prev.studyDays, today]
   }
 
-  const handleUpdateSettings = (patch: Partial<UserSettings>) => {
-    setProgress((prev) => ({
-      ...prev,
-      settings: { ...prev.settings, ...patch },
-    }))
-  }
-
-  const handleSetAmbient = (mode: AmbientSound) => {
-    ambientEngine.setMode(mode)
-    handleUpdateSettings({ ambient: mode })
-  }
-
-  const handleAddToDeck = (word: string, customZh?: string) => {
-    const key = word.toLowerCase().trim()
-    if (!key) return
-    setProgress((prev) => {
-      const existing = prev.srsDeck[key]
-      if (existing) {
+  const handleCompleteUnit = useCallback(
+    (unit: CurriculumUnit) => {
+      commitProgress((prev) => {
+        const completedUnits = prev.completedUnits.includes(unit.id)
+          ? prev.completedUnits
+          : [...prev.completedUnits, unit.id]
+        const nextDeck = { ...prev.srsDeck }
+        // Auto-add the unit's learned words into spaced repetition deck
+        for (const kw of unit.keyWords) {
+          const key = kw.word.toLowerCase()
+          if (!nextDeck[key]) {
+            const card = createSrsCard(key, kw.zh, kw.coreImage)
+            card.customExample = kw.example
+            nextDeck[key] = card
+          }
+        }
         return {
           ...prev,
-          srsDeck: {
-            ...prev.srsDeck,
-            [key]: { ...existing, customZh: customZh || existing.customZh },
-          },
+          completedUnits,
+          srsDeck: nextDeck,
+          studyDays: recordStudyDay(prev),
         }
-      }
-      return {
-        ...prev,
-        studyDays: markStudyDay(prev),
-        srsDeck: { ...prev.srsDeck, [key]: createSrsCard(key, customZh) },
-      }
-    })
-  }
+      })
+    },
+    [commitProgress]
+  )
 
-  const handleRateCard = (word: string, rating: ReviewRating) => {
-    const key = word.toLowerCase().trim()
-    setProgress((prev) => {
-      const card = prev.srsDeck[key]
-      if (!card) return prev
-      const updated = reviewSrsCard(card, rating)
-      const today = todayDateStr()
-      const sameDay = prev.lastStudyDate === today
-      return {
-        ...prev,
-        reviewedToday: sameDay ? prev.reviewedToday + 1 : 1,
-        lastStudyDate: today,
-        totalReviews: prev.totalReviews + 1,
-        studyDays: markStudyDay(prev),
-        srsDeck: { ...prev.srsDeck, [key]: updated },
-      }
-    })
-  }
-
-  const handleBatchAddLevel = (level: CefrLevel): number => {
-    const targets = CORE_LEXICON.filter((e) => e.level === level)
-    let addedCount = 0
-    setProgress((prev) => {
-      const nextDeck = { ...prev.srsDeck }
-      for (const entry of targets) {
-        const k = entry.word.toLowerCase()
-        if (!nextDeck[k]) {
-          nextDeck[k] = createSrsCard(k)
-          addedCount += 1
+  const handleAddSrsWord = useCallback(
+    (word: string, zh?: string, note?: string, example?: string) => {
+      const key = word.trim().toLowerCase()
+      if (!key) return
+      commitProgress((prev) => {
+        if (prev.srsDeck[key]) return prev
+        const card = createSrsCard(key, zh, note)
+        card.customExample = example
+        return {
+          ...prev,
+          srsDeck: { ...prev.srsDeck, [key]: card },
         }
-      }
-      return { ...prev, srsDeck: nextDeck, studyDays: markStudyDay(prev) }
-    })
-    return addedCount
-  }
+      })
+    },
+    [commitProgress]
+  )
 
-  const handleCompletePhonics = (id: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      studyDays: markStudyDay(prev),
-      completedPhonics: prev.completedPhonics.includes(id)
-        ? prev.completedPhonics
-        : [...prev.completedPhonics, id],
-    }))
-  }
+  const handleRemoveSrsWord = useCallback(
+    (word: string) => {
+      commitProgress((prev) => {
+        const nextDeck = { ...prev.srsDeck }
+        delete nextDeck[word]
+        return { ...prev, srsDeck: nextDeck }
+      })
+    },
+    [commitProgress]
+  )
 
-  const handleCompleteLogic = (id: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      studyDays: markStudyDay(prev),
-      completedLogic: prev.completedLogic.includes(id)
-        ? prev.completedLogic
-        : [...prev.completedLogic, id],
-    }))
-  }
+  const handleRateCard = useCallback(
+    (word: string, rating: ReviewRating) => {
+      commitProgress((prev) => {
+        const existing = prev.srsDeck[word]
+        if (!existing) return prev
+        const updated = reviewSrsCard(existing, rating)
+        return {
+          ...prev,
+          srsDeck: { ...prev.srsDeck, [word]: updated },
+          reviewedToday: prev.reviewedToday + 1,
+          totalReviews: prev.totalReviews + 1,
+          lastStudyDate: todayDateStr(),
+          studyDays: recordStudyDay(prev),
+        }
+      })
+    },
+    [commitProgress]
+  )
 
-  const handleUpdateProfile = (patch: Partial<LearningProfile>) => {
-    setProgress((prev) => ({
-      ...prev,
-      profile: { ...prev.profile, ...patch },
-    }))
-  }
+  const handleSaveWork = useCallback(
+    (work: Omit<NotebookWork, 'id' | 'createdAt' | 'updatedAt'>, existingId?: string) => {
+      const now = Date.now()
+      commitProgress((prev) => {
+        if (existingId) {
+          return {
+            ...prev,
+            notebook: prev.notebook.map((n) =>
+              n.id === existingId ? { ...n, ...work, updatedAt: now } : n
+            ),
+            studyDays: recordStudyDay(prev),
+          }
+        }
+        const entry: NotebookWork = {
+          ...work,
+          id: `work-${now}`,
+          createdAt: now,
+          updatedAt: now,
+        }
+        return {
+          ...prev,
+          notebook: [entry, ...prev.notebook],
+          studyDays: recordStudyDay(prev),
+        }
+      })
+    },
+    [commitProgress]
+  )
 
-  const handleCompleteRehab = (id: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      studyDays: markStudyDay(prev),
-      completedRehab: prev.completedRehab.includes(id)
-        ? prev.completedRehab
-        : [...prev.completedRehab, id],
-    }))
-  }
+  const handleDeleteWork = useCallback(
+    (id: string) => {
+      commitProgress((prev) => ({
+        ...prev,
+        notebook: prev.notebook.filter((n) => n.id !== id),
+      }))
+    },
+    [commitProgress]
+  )
 
-  const handleSavePassage = (passage: CustomPassage) => {
-    setProgress((prev) => ({
-      ...prev,
-      studyDays: markStudyDay(prev),
-      customPassages: [passage, ...prev.customPassages.filter((p) => p.id !== passage.id)],
-    }))
-  }
+  const handleUpdateSettings = useCallback(
+    (patch: Partial<UserSettings>) => {
+      commitProgress((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, ...patch },
+      }))
+    },
+    [commitProgress]
+  )
 
-  const handleDeletePassage = (id: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      customPassages: prev.customPassages.filter((p) => p.id !== id),
-    }))
-  }
+  const dueCount = getDueCards(progress.srsDeck).length
 
-  const handleCompleteShadowing = (id: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      studyDays: markStudyDay(prev),
-      completedShadowing: prev.completedShadowing.includes(id)
-        ? prev.completedShadowing
-        : [...prev.completedShadowing, id],
-    }))
+  // Full-screen distraction-free lesson mode
+  if (activeUnit) {
+    return (
+      <div className="min-h-full bg-[var(--bg)] text-[var(--ink)]">
+        <LessonRunner
+          unit={activeUnit}
+          settings={progress.settings}
+          cmuMap={cmuMap}
+          onClose={() => setActiveUnit(null)}
+          onComplete={handleCompleteUnit}
+          onSaveWork={(w) => handleSaveWork(w)}
+        />
+      </div>
+    )
   }
-
-  const handleSaveWork = (work: NotebookWork) => {
-    setProgress((prev) => ({
-      ...prev,
-      studyDays: markStudyDay(prev),
-      notebook: [work, ...prev.notebook.filter((w) => w.id !== work.id)],
-    }))
-  }
-
-  const handleDeleteWork = (id: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      notebook: prev.notebook.filter((w) => w.id !== id),
-    }))
-  }
-
-  const handleOpenWordInDecoder = (word: string) => {
-    setDecoderSeedWord(word)
-    setTab('decode')
-  }
-
-  const handleNavigate = (nextTab: MainTab, sub?: string) => {
-    if (nextTab === 'learn' && sub) {
-      setLearnInitialSub(sub as typeof learnInitialSub)
-    }
-    setTab(nextTab)
-  }
-
-  const navItems: { id: MainTab; label: string; icon: typeof Compass }[] = [
-    { id: 'today', label: '今日', icon: Compass },
-    { id: 'decode', label: '拆词', icon: Search },
-    { id: 'learn', label: '课程', icon: BookOpen },
-    { id: 'write', label: '写作诗社', icon: Feather },
-    { id: 'review', label: '复习', icon: RefreshCw },
-  ]
 
   return (
-    <div className="min-h-full flex flex-col max-w-md mx-auto relative">
-      {/* Main Scrollable Viewport */}
-      <main className="flex-1 px-4 safe-top pb-24">
-        {tab === 'today' && (
-          <TodayView
-            progress={progress}
-            cmuCount={cmuMap?.size ?? 0}
-            onNavigate={handleNavigate}
-            onSetAmbient={handleSetAmbient}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onOpenWordInDecoder={handleOpenWordInDecoder}
-          />
+    <div className="min-h-full bg-[var(--bg)] text-[var(--ink)] flex flex-col">
+      {/* Slim editorial top bar */}
+      <header className="sticky top-0 z-30 bg-[var(--bg)]/88 backdrop-blur-md border-b border-[var(--border)] safe-top">
+        <div className="max-w-md mx-auto px-5 h-12 flex items-center justify-between">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">语脉</span>
+            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow</span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                handleUpdateSettings({
+                  ambient: progress.settings.ambient === 'off' ? 'rain' : 'off',
+                })
+              }
+              aria-label="切换放松雨声"
+              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
+                progress.settings.ambient !== 'off'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--ink-muted)]'
+              }`}
+            >
+              {progress.settings.ambient !== 'off' ? (
+                <Volume2 className="w-4 h-4" />
+              ) : (
+                <VolumeX className="w-4 h-4" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="打开设置"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--ink-muted)]"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-md w-full mx-auto px-5 pt-5 pb-24">
+        {tab === 'path' && (
+          <PathView progress={progress} onStartUnit={(unit) => setActiveUnit(unit)} />
         )}
 
         {tab === 'decode' && (
-          <DecoderView
-            key={decoderSeedWord}
+          <DecodeView
+            progress={progress}
             cmuMap={cmuMap}
             cmuReady={cmuReady}
-            progress={progress}
-            initialWord={decoderSeedWord}
-            onAddToDeck={handleAddToDeck}
-            onRecordDecode={() =>
-              setProgress((prev) => ({
+            onAddSrsWord={handleAddSrsWord}
+            onWordDecoded={() =>
+              commitProgress((prev) => ({
                 ...prev,
                 totalWordsDecoded: prev.totalWordsDecoded + 1,
-                studyDays: markStudyDay(prev),
               }))
             }
           />
         )}
 
-        {tab === 'learn' && (
-          <LearnView
-            key={learnInitialSub}
-            cmuMap={cmuMap}
+        {tab === 'practice' && (
+          <PracticeView
             progress={progress}
-            initialSubTab={learnInitialSub}
-            onCompletePhonics={handleCompletePhonics}
-            onCompleteLogic={handleCompleteLogic}
-            onCompleteShadowing={handleCompleteShadowing}
-            onCompleteRehab={handleCompleteRehab}
-            onSavePassage={handleSavePassage}
-            onDeletePassage={handleDeletePassage}
-            onAddToDeck={handleAddToDeck}
-            onOpenWordInDecoder={handleOpenWordInDecoder}
-            onJumpFromMethod={(target) => {
-              if (target.word) setDecoderSeedWord(target.word)
-              handleNavigate(target.tab, target.sub)
-            }}
-          />
-        )}
-
-        {tab === 'write' && (
-          <WriteView
             cmuMap={cmuMap}
-            progress={progress}
+            onRateCard={handleRateCard}
+            onAddSrsWord={handleAddSrsWord}
+            onRemoveSrsWord={handleRemoveSrsWord}
             onSaveWork={handleSaveWork}
             onDeleteWork={handleDeleteWork}
           />
         )}
-
-        {tab === 'review' && (
-          <ReviewView
-            cmuMap={cmuMap}
-            progress={progress}
-            onRateCard={handleRateCard}
-            onBatchAddLevel={handleBatchAddLevel}
-            onOpenWordInDecoder={handleOpenWordInDecoder}
-          />
-        )}
       </main>
 
-      {/* Bottom iPhone 16 Frosted Tab Bar */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-40 safe-bottom"
-        style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg) 82%, transparent)',
-          backdropFilter: 'blur(24px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-          borderTop: '0.5px solid var(--border-strong)',
-        }}
-      >
-        <div className="max-w-md mx-auto grid grid-cols-5 px-2 pt-2 pb-1">
-          {navItems.map(({ id, label, icon: Icon }) => {
-            const active = tab === id
+      {/* Clean 3-Tab iOS Bottom Navigation */}
+      <nav className="fixed bottom-0 inset-x-0 z-30 bg-[var(--bg)]/92 backdrop-blur-md border-t border-[var(--border)] safe-bottom">
+        <div className="max-w-md mx-auto grid grid-cols-3 h-15 px-4">
+          {[
+            { id: 'path' as TabId, label: '路线', icon: Compass },
+            { id: 'decode' as TabId, label: '拼词', icon: Layers },
+            { id: 'practice' as TabId, label: '巩固', icon: BookMarked, badge: dueCount },
+          ].map((item) => {
+            const Icon = item.icon
+            const active = tab === item.id
             return (
               <button
-                key={id}
+                key={item.id}
                 type="button"
-                onClick={() => setTab(id)}
-                className="pill-btn flex flex-col items-center justify-center gap-0.5 py-1"
-                style={{ color: active ? 'var(--accent)' : 'var(--ink-faint)' }}
+                onClick={() => setTab(item.id)}
+                className={`relative flex flex-col items-center justify-center gap-1 transition-colors ${
+                  active ? 'text-[var(--accent)]' : 'text-[var(--ink-faint)]'
+                }`}
               >
-                <Icon className="w-[21px] h-[21px]" strokeWidth={active ? 2 : 1.5} />
-                <span className={`text-[10px] tracking-tight ${active ? 'font-semibold' : 'font-normal'}`}>
-                  {label}
-                </span>
+                <div className="relative">
+                  <Icon className="w-5 h-5" strokeWidth={active ? 2.1 : 1.7} />
+                  {item.badge && item.badge > 0 ? (
+                    <span className="absolute -top-1 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--warm)] text-white text-[10px] font-semibold flex items-center justify-center">
+                      {item.badge > 99 ? '99' : item.badge}
+                    </span>
+                  ) : null}
+                </div>
+                <span className="text-[11px] font-medium leading-none">{item.label}</span>
               </button>
             )
           })}
         </div>
       </nav>
 
-      {/* Settings & Personalization Drawer */}
+      {/* Slim Settings Sheet */}
       <SettingsModal
         open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
         progress={progress}
-        cmuCount={cmuMap?.size ?? 0}
-        swActive={swActive}
+        onClose={() => setSettingsOpen(false)}
         onUpdateSettings={handleUpdateSettings}
-        onUpdateProfile={handleUpdateProfile}
-        onImportProgress={(imported) => setProgress(imported)}
+        onImportProgress={(next) => {
+          saveProgress(next)
+          setProgress(next)
+        }}
       />
     </div>
   )

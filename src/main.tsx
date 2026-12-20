@@ -4,12 +4,18 @@ import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import { App } from './App'
 
-// Register Service Worker for HTTPS PWA (native Capacitor bundle already ships all files offline)
+// Register Service Worker for HTTPS PWA & auto-refresh once when a new version activates
 if (
   typeof window !== 'undefined' &&
   'serviceWorker' in navigator &&
   (window.location.protocol === 'https:' || window.location.hostname === 'localhost')
 ) {
+  let reloaded = false
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return
+    reloaded = true
+    window.location.reload()
+  })
   registerSW({ immediate: true })
 }
 

@@ -1,65 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
-import { X, Volume2, Download, Upload, Smartphone, CheckCircle2 } from 'lucide-react'
+import { X, Download, Upload, Volume2 } from 'lucide-react'
+import type { AccentPref, AmbientSound, ThemeMode, UserProgress, UserSettings } from '../types'
 import { getEnglishVoices, speakText, type VoiceOption } from '../utils/audio'
 import { exportProgressJson, parseImportedProgress } from '../utils/storage'
-import type {
-  AccentPref,
-  FocusGoal,
-  LearningProfile,
-  ThemeMode,
-  UserProgress,
-  UserSettings,
-  WeakSpot,
-} from '../types'
 
 interface SettingsModalProps {
   open: boolean
-  onClose: () => void
   progress: UserProgress
-  cmuCount: number
-  swActive: boolean
+  onClose: () => void
   onUpdateSettings: (patch: Partial<UserSettings>) => void
-  onUpdateProfile: (patch: Partial<LearningProfile>) => void
-  onImportProgress: (imported: UserProgress) => void
+  onImportProgress: (next: UserProgress) => void
 }
 
 export function SettingsModal({
   open,
-  onClose,
   progress,
-  cmuCount,
-  swActive,
+  onClose,
   onUpdateSettings,
-  onUpdateProfile,
   onImportProgress,
 }: SettingsModalProps) {
   const [voices, setVoices] = useState<VoiceOption[]>([])
-  const [statusMsg, setStatusMsg] = useState('')
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const { settings, profile } = progress
+  const [statusMsg, setStatusMsg] = useState<string | null>(null)
+  const fileRef = useRef<HTMLInputElement | null>(null)
 
-  const toggleGoal = (goal: FocusGoal) => {
-    const exists = profile.focusGoals.includes(goal)
-    const next = exists
-      ? profile.focusGoals.filter((g) => g !== goal)
-      : [...profile.focusGoals, goal]
-    if (next.length > 0) onUpdateProfile({ focusGoals: next })
-  }
-
-  const toggleWeak = (spot: WeakSpot) => {
-    const exists = profile.weakSpots.includes(spot)
-    const next = exists
-      ? profile.weakSpots.filter((w) => w !== spot)
-      : [...profile.weakSpots, spot]
-    onUpdateProfile({ weakSpots: next })
-  }
+  const { settings } = progress
 
   useEffect(() => {
     if (!open) return
-    const refresh = () => setVoices(getEnglishVoices(settings.accent))
-    refresh()
+    const load = () => setVoices(getEnglishVoices(settings.accent))
+    load()
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = refresh
+      window.speechSynthesis.onvoiceschanged = load
     }
   }, [open, settings.accent])
 
@@ -74,19 +45,19 @@ export function SettingsModal({
     a.download = `lingoflow-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
-    setStatusMsg('备份文件已导出，可保存到 iPhone「文件」App 或 iCloud。')
+    setStatusMsg('已导出本地学习备份。')
   }
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     try {
-      const txt = await file.text()
-      const parsed = parseImportedProgress(txt)
-      onImportProgress(parsed)
-      setStatusMsg('学习进度、词本与个人作品本已成功恢复！')
+      const text = await file.text()
+      const next = parseImportedProgress(text)
+      onImportProgress(next)
+      setStatusMsg('已成功恢复学习进度与作品集。')
     } catch (err) {
-      setStatusMsg(err instanceof Error ? err.message : '导入失败，请检查文件格式。')
+      setStatusMsg(err instanceof Error ? err.message : '导入失败，请确认文件格式。')
     } finally {
       e.target.value = ''
     }
@@ -94,179 +65,78 @@ export function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
-      style={{ backgroundColor: 'rgba(12, 18, 16, 0.55)' }}
+      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-5 safe-bottom"
-        style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}
+        className="w-full max-w-md bg-[var(--bg)] border-t sm:border border-[var(--border-strong)] rounded-t-3xl sm:rounded-3xl max-h-[86vh] overflow-y-auto p-5 safe-bottom space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
           <div>
-            <p className="eyebrow">PERSONALIZATION &amp; SYSTEM</p>
-            <h2 className="text-lg font-semibold mt-0.5">定制方案与偏好</h2>
+            <p className="eyebrow">PREFERENCES</p>
+            <h2 className="text-[18px] font-semibold text-[var(--ink)]">阅读与声音设置</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="pill-btn p-2 rounded-full"
-            style={{ backgroundColor: 'var(--card)', color: 'var(--ink-muted)' }}
+            aria-label="关闭设置"
+            className="w-9 h-9 rounded-full bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--ink-muted)]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Deep Chinese-Native Learning Profile */}
-        <div className="card-surface p-4 space-y-3.5">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>
-              当前真实起点
-            </label>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(
-                [
-                  ['alphabet', '26字母起步'],
-                  ['basic-words', '认少量单词'],
-                  ['simple-sentences', '可读简单句'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onUpdateProfile({ startLevel: id })}
-                  className="pill-btn py-2 rounded-xl text-xs font-medium"
-                  style={{
-                    backgroundColor: profile.startLevel === id ? 'var(--accent)' : 'var(--card-soft)',
-                    color: profile.startLevel === id ? 'var(--accent-ink)' : 'var(--ink-muted)',
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>
-              主攻方向（多选 · 动态调整首页任务）
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  ['phonics', '见词拼读'],
-                  ['accent', '中文口音纠偏'],
-                  ['logic', '底层语法逻辑'],
-                  ['speaking', '母语开口'],
-                  ['essay', '英文写文章'],
-                  ['poetry', '英文写诗'],
-                ] as [FocusGoal, string][]
-              ).map(([id, label]) => {
-                const active = profile.focusGoals.includes(id)
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => toggleGoal(id)}
-                    className="pill-btn px-3 py-1.5 rounded-full text-xs font-medium"
-                    style={{
-                      backgroundColor: active ? 'var(--accent)' : 'var(--card-soft)',
-                      color: active ? 'var(--accent-ink)' : 'var(--ink-muted)',
-                    }}
-                  >
-                    {label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>
-              中文母语重点纠偏项
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  ['vowels', '长短元音不分'],
-                  ['ending-e', '词尾爱拖“鹅”'],
-                  ['th-v-r', '咬舌th/咬唇v'],
-                  ['chinglish', '中式直译腔'],
-                  ['articles-tense', '冠词与时态'],
-                  ['long-sentences', '长难句卡壳'],
-                ] as [WeakSpot, string][]
-              ).map(([id, label]) => {
-                const active = profile.weakSpots.includes(id)
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => toggleWeak(id)}
-                    className="pill-btn px-3 py-1.5 rounded-full text-xs font-medium"
-                    style={{
-                      backgroundColor: active ? 'var(--warm-soft)' : 'var(--card-soft)',
-                      color: active ? 'var(--warm)' : 'var(--ink-muted)',
-                    }}
-                  >
-                    {label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>
-              每日轻松节奏
-            </label>
-            <div className="grid grid-cols-3 gap-1.5">
-              {([5, 10, 20] as const).map((mins) => (
-                <button
-                  key={mins}
-                  type="button"
-                  onClick={() => {
-                    onUpdateProfile({ dailyMinutes: mins })
-                    onUpdateSettings({ dailyGoalCards: mins === 5 ? 6 : mins === 10 ? 10 : 18 })
-                  }}
-                  className="pill-btn py-2 rounded-xl text-xs font-medium"
-                  style={{
-                    backgroundColor: profile.dailyMinutes === mins ? 'var(--accent)' : 'var(--card-soft)',
-                    color: profile.dailyMinutes === mins ? 'var(--accent-ink)' : 'var(--ink-muted)',
-                  }}
-                >
-                  {mins} 分钟/天
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
         {/* Theme */}
         <div className="space-y-2">
-          <label className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
-            护眼色调
-          </label>
+          <div className="text-[13px] font-medium text-[var(--ink)]">纸面主题</div>
           <div className="grid grid-cols-3 gap-2">
             {(
               [
-                ['paper', '暖纸日间'],
-                ['sage', '护眼青岚'],
-                ['night', '静夜深色'],
-              ] as [ThemeMode, string][]
-            ).map(([id, label]) => (
+                { id: 'paper' as ThemeMode, label: '宣纸暖白' },
+                { id: 'sage' as ThemeMode, label: '护眼松烟' },
+                { id: 'night' as ThemeMode, label: '深夜静读' },
+              ]
+            ).map((t) => (
               <button
-                key={id}
+                key={t.id}
                 type="button"
-                onClick={() => onUpdateSettings({ theme: id })}
-                className="pill-btn py-2.5 rounded-xl text-xs font-semibold"
-                style={{
-                  backgroundColor: settings.theme === id ? 'var(--accent)' : 'var(--card)',
-                  color: settings.theme === id ? 'var(--accent-ink)' : 'var(--ink)',
-                  border: '1px solid var(--border)',
-                }}
+                onClick={() => onUpdateSettings({ theme: t.id })}
+                className={`h-10 rounded-xl border text-[13px] font-medium ${
+                  settings.theme === t.id
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-muted)]'
+                }`}
               >
-                {label}
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Relaxing offline ambient sound */}
+        <div className="space-y-2">
+          <div className="text-[13px] font-medium text-[var(--ink)]">离线放松背景音（助专注）</div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {(
+              [
+                { id: 'off' as AmbientSound, label: '关闭' },
+                { id: 'rain' as AmbientSound, label: '细雨' },
+                { id: 'ocean' as AmbientSound, label: '海浪' },
+                { id: 'hum' as AmbientSound, label: '暖调' },
+              ]
+            ).map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => onUpdateSettings({ ambient: a.id })}
+                className={`h-9 rounded-xl border text-[12.5px] font-medium ${
+                  settings.ambient === a.id
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-muted)]'
+                }`}
+              >
+                {a.label}
               </button>
             ))}
           </div>
@@ -274,161 +144,103 @@ export function SettingsModal({
 
         {/* Accent & Voice */}
         <div className="space-y-2.5">
-          <label className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
-            离线朗读口音与 iPhone 16 语音引擎
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ['en-US', '美式英语 (en-US)'],
-                ['en-GB', '英式英语 (en-GB)'],
-              ] as [AccentPref, string][]
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onUpdateSettings({ accent: id, voiceURI: '' })}
-                className="pill-btn py-2 rounded-xl text-xs font-semibold"
-                style={{
-                  backgroundColor: settings.accent === id ? 'var(--accent)' : 'var(--card)',
-                  color: settings.accent === id ? 'var(--accent-ink)' : 'var(--ink)',
-                  border: '1px solid var(--border)',
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex gap-2">
-            <select
-              value={settings.voiceURI}
-              onChange={(e) => onUpdateSettings({ voiceURI: e.target.value })}
-              className="flex-1 px-3 py-2.5 rounded-xl text-xs outline-none"
-              style={{
-                backgroundColor: 'var(--card)',
-                border: '1px solid var(--border)',
-                color: 'var(--ink)',
-              }}
-            >
-              <option value="">自动优选本机最高品质英文语音</option>
-              {voices.slice(0, 25).map((v) => (
-                <option key={v.voiceURI} value={v.voiceURI}>
-                  {v.name} ({v.lang}){v.localService ? ' · 离线' : ''}
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center justify-between">
+            <span className="text-[13px] font-medium text-[var(--ink)]">iPhone 离线人声与语速</span>
             <button
               type="button"
               onClick={() =>
-                speakText('Quiet morning light gently wakes the mind.', {
+                speakText('Soft light shines across the quiet room.', {
                   rate: settings.speechRate,
                   accent: settings.accent,
                   voiceURI: settings.voiceURI,
                 })
               }
-              className="pill-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
+              className="inline-flex items-center gap-1 text-[12px] text-[var(--accent)] font-medium"
             >
-              <Volume2 className="w-3.5 h-3.5" /> 试听
+              <Volume2 className="w-3.5 h-3.5" />
+              试听
             </button>
           </div>
 
-          <div className="soft-surface p-3 text-[11px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-            <strong style={{ color: 'var(--accent)' }}>iPhone 16 真人级离线音质秘籍：</strong>
-            打开 iPhone「设置 → 辅助功能 → 朗读内容 → 声音 → 英语」，免费下载{' '}
-            <strong>Ava (优化)</strong>、<strong>Samantha (优化)</strong> 或英音{' '}
-            <strong>Daniel (优化)</strong>，本软件会自动优先调用，飞行模式下也是播音员质感！
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { id: 'en-US' as AccentPref, label: '美式英语 en-US' },
+                { id: 'en-GB' as AccentPref, label: '英式英语 en-GB' },
+              ]
+            ).map((ac) => (
+              <button
+                key={ac.id}
+                type="button"
+                onClick={() => onUpdateSettings({ accent: ac.id, voiceURI: '' })}
+                className={`h-9 rounded-xl border text-[12.5px] font-medium ${
+                  settings.accent === ac.id
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-muted)]'
+                }`}
+              >
+                {ac.label}
+              </button>
+            ))}
           </div>
-        </div>
 
-        {/* Speech rate & daily goal */}
-        <div className="card-surface p-3.5 space-y-3">
-          <div className="space-y-1">
-            <div className="flex justify-between text-xs">
-              <span>默认语速</span>
-              <span className="font-mono font-semibold">{settings.speechRate.toFixed(2)}×</span>
-            </div>
+          {voices.length > 0 && (
+            <select
+              value={settings.voiceURI}
+              onChange={(e) => onUpdateSettings({ voiceURI: e.target.value })}
+              className="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[13px] text-[var(--ink)] focus:outline-none"
+            >
+              <option value="">自动选择最自然离线人声</option>
+              {voices.slice(0, 14).map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang}){v.localService ? ' · 离线' : ''}
+                </option>
+              ))}
+            </select>
+          )}
+
+          <div className="flex items-center gap-3 pt-1">
+            <span className="text-[12px] text-[var(--ink-muted)] shrink-0">
+              语速 {settings.speechRate.toFixed(2)}×
+            </span>
             <input
               type="range"
-              min={0.6}
-              max={1.1}
-              step={0.04}
+              min={0.65}
+              max={1.15}
+              step={0.05}
               value={settings.speechRate}
               onChange={(e) => onUpdateSettings({ speechRate: Number(e.target.value) })}
-              className="w-full accent-emerald-700"
+              className="flex-1 accent-[var(--accent)]"
             />
           </div>
-          <div className="flex items-center justify-between text-xs pt-1">
-            <span>轻柔提示音效</span>
-            <button
-              type="button"
-              onClick={() => onUpdateSettings({ chimeEnabled: !settings.chimeEnabled })}
-              className="pill-btn px-3 py-1 rounded-full font-semibold"
-              style={{
-                backgroundColor: settings.chimeEnabled ? 'var(--accent)' : 'var(--card-soft)',
-                color: settings.chimeEnabled ? 'var(--accent-ink)' : 'var(--ink-muted)',
-              }}
-            >
-              {settings.chimeEnabled ? '已开启' : '已静音'}
-            </button>
-          </div>
-        </div>
-
-        {/* Offline & iPhone Install Guide */}
-        <div className="card-surface p-3.5 space-y-2 text-xs">
-          <div className="flex items-center gap-1.5 font-semibold" style={{ color: 'var(--accent)' }}>
-            <Smartphone className="w-4 h-4" />
-            iPhone 16 永久离线安装状态
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-            <span>
-              离线内核：{swActive ? 'Service Worker 已激活（可飞行模式运行）' : '本地静态包已就绪'} · 词库{' '}
-              {cmuCount.toLocaleString()} 词
-            </span>
-          </div>
-          <p className="text-[11px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-            在 iPhone 16 的 <strong>Safari</strong> 打开链接 → 点底部中间「分享」图标 → 选{' '}
-            <strong>「添加到主屏幕」</strong> → 点右上角「添加」。从此桌面直接全屏打开，断网永久免费使用、永不过期。
+          <p className="text-[11.5px] text-[var(--ink-faint)] leading-relaxed">
+            小贴士：在 iPhone「设置 → 辅助功能 → 朗读内容 → 声音 → 英语」下载免费增强版 Ava 或 Daniel，离线朗读接近真人。
           </p>
         </div>
 
-        {/* JSON Backup / Restore */}
-        <div className="space-y-2">
-          <label className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
-            进度与作品本备份（防换机或清缓存）
-          </label>
+        {/* Backup & Restore */}
+        <div className="space-y-2 pt-2 border-t border-[var(--border)]">
+          <div className="text-[13px] font-medium text-[var(--ink)]">本地进度备份（完全离线私密）</div>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={handleExport}
-              className="pill-btn py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+              className="h-10 rounded-xl bg-[var(--card)] border border-[var(--border-strong)] text-[13px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1.5"
             >
-              <Download className="w-3.5 h-3.5" /> 导出 JSON 备份
+              <Download className="w-4 h-4 text-[var(--accent)]" />
+              导出备份
             </button>
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="pill-btn py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
-              style={{ backgroundColor: 'var(--card)', border: '1px solid var(--border)' }}
+              onClick={() => fileRef.current?.click()}
+              className="h-10 rounded-xl bg-[var(--card)] border border-[var(--border-strong)] text-[13px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1.5"
             >
-              <Upload className="w-3.5 h-3.5" /> 导入恢复备份
+              <Upload className="w-4 h-4 text-[var(--warm)]" />
+              恢复进度
             </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/json,.json"
-              onChange={handleImportFile}
-              className="hidden"
-            />
           </div>
-          {statusMsg && (
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--accent)' }}>
-              {statusMsg}
-            </p>
-          )}
+          <input ref={fileRef} type="file" accept="application/json" onChange={handleImportFile} className="hidden" />
+          {statusMsg && <p className="text-[12px] text-[var(--accent)]">{statusMsg}</p>}
         </div>
       </div>
     </div>
