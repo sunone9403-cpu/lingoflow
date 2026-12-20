@@ -68,8 +68,8 @@ const VOICING_PAIRS = [
     id: 'sz',
     unvoiced: { sym: '/s/', word: 'sip', zh: '小口抿' },
     voiced: { sym: '/z/', word: 'zip', zh: '拉链' },
-    action: '上下齿微合，舌尖贴近齿背吹细气流',
-    cnTrap: '先发嘶——（只吹气），嘴型纹丝不动启动声带就立刻变滋——（蜜蜂嗡嗡）！',
+    action: '上下齿微合，舌尖贴近齿背送细气流',
+    cnTrap: '先发清音 /s/（只送气流，声带静止），口型不动开启声带震动即变浊音 /z/（点下方按钮直接听原声对比）！',
     contactType: 'teeth' as const,
   },
 ]
@@ -126,7 +126,7 @@ function VoicingMouthLab({ settings }: { settings: UserSettings }) {
           {voiced ? (
             <>
               <path d="M38 66 q6-12 12 0 t12 0 t12 0 t12 0" stroke="var(--warm)" strokeWidth="2.2" fill="none" />
-              <text x="64" y="82" textAnchor="middle" fill="var(--warm)" fontSize="10" fontWeight="600">嗡嗡震动中</text>
+              <text x="64" y="82" textAnchor="middle" fill="var(--warm)" fontSize="10" fontWeight="600">声带震动开启</text>
             </>
           ) : (
             <>

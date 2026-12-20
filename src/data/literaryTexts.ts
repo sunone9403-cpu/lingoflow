@@ -27,7 +27,7 @@ export const LITERARY_WORKS: LiteraryWork[] = [
         backbone: 'The woods（主） + are（系） + lovely, dark and deep（三重递进表语）',
         modifiers: '三个形容词由明转暗、由浅入深：lovely（愉悦）→ dark（幽暗）→ deep（深不可测）',
         aestheticWhy:
-          '声音魔法：woods / lovely / dark / deep 全句用柔滑的 w/l 与低沉的 d 辅音构成头韵（Alliteration），抑扬格 8 音节（the WOODS are LOVE-ly DARK and DEEP）像缓缓落雪，把读者悄悄拉入静谧诱惑。',
+          '声音魔法：woods / lovely / dark / deep 全句用柔滑的 w/l 与低沉的 d 辅音构成头韵（Alliteration），抑扬格 8 音节（重音依次落在 woods · love- · dark · deep）像缓缓落雪，把读者悄悄拉入静谧诱惑。',
       },
       {
         en: 'But I have promises to keep,',
@@ -70,7 +70,7 @@ export const LITERARY_WORKS: LiteraryWork[] = [
         backbone: 'I（主） + shall compare（谓） + thee（古英语宾格 you）',
         modifiers: 'to a summer’s day（介词短语标明比喻对象）',
         aestheticWhy:
-          '教科书级抑扬格五音步：Shall I / com-PARE / thee TO / a SUM- / mer’s DAY（5 组 10 音节），节奏酷似静息心跳。开篇用问句拉近与读者的思辨对话感。',
+          '教科书级抑扬格五音步：Shall I compare thee to a summer’s day（重音落在 I · -pare · to · sum- · day，5 组共 10 音节），节奏酷似静息心跳。开篇用问句拉近与读者的思辨对话感。',
       },
       {
         en: 'Thou art more lovely and more temperate:',
@@ -235,7 +235,7 @@ export const LITERARY_WORKS: LiteraryWork[] = [
         backbone: '四组完全对称的 S + V + C（It was + the [名词短语]）',
         modifiers: '每两句构成一组绝对反义镜像（best ↔ worst, wisdom ↔ foolishness）',
         aestheticWhy:
-          '为什么英语不怕重复 It was？因为形式主语 It was 退化为节拍器（da-da），把全部重音聚光灯打在交替撞击的核心词上（BEST / WORST / WIS-dom / FOOL-ish-ness），听觉上宛如钟摆在革命前夜剧烈摇荡！',
+          '为什么英语不怕重复 It was？因为形式主语 It was 退化为双轻拍节拍器，把全部重音聚光灯打在交替撞击的核心词上（best / worst / wisdom / foolishness），听觉上宛如钟摆在革命前夜剧烈摇荡！',
       },
       {
         en: 'it was the spring of hope, it was the winter of despair, we had everything before us, we had nothing before us.',

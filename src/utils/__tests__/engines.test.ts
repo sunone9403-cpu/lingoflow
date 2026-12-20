@@ -201,4 +201,16 @@ describe('Strict Prerequisite Curriculum, Unified Grand System & Literary Aesthe
     )
     expect(steps.length).toBe(3)
   })
+
+  it('enforces ZERO Chinese character phonetic approximations across all lessons, tutor packs, axioms, and literary dissections', () => {
+    const bannedSoundCrutches =
+      /西[-—·]诶|艾斯|艾姆|莫[-—·]门|扑[-—·]?通|zhuang|da-DUM|COMF-|MO-mənt|[轻吹微]+[嘘嘶滋呃啊玻][声气音]|[「『“"][西诶提艾斯姆玻啊嘶滋呃嘘呵][」』”"]/
+    const fullCorpusDump = JSON.stringify({
+      MASTER_LESSONS,
+      LESSON_TUTOR_PACKS,
+      FOUR_GRAND_AXIOMS,
+      LITERARY_WORKS,
+    })
+    expect(bannedSoundCrutches.test(fullCorpusDump)).toBe(false)
+  })
 })

@@ -113,4 +113,59 @@ describe('LingoFlow 4.0 Unified Grand Theory, Constellations, Resume & Aesthetic
     expect(screen.getByText(/总纲对照：英语文学 vs 中文文学/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Ernest Hemingway' })).toBeTruthy()
   })
+
+  it('allows tapping any inline English word via ClickableText to speak aloud without triggering parent quiz option buttons', async () => {
+    const speakMock = vi.fn()
+    const cancelMock = vi.fn()
+    vi.stubGlobal('speechSynthesis', {
+      speak: speakMock,
+      cancel: cancelMock,
+      getVoices: () => [],
+    })
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        text: string
+        lang = 'en-US'
+        rate = 1
+        pitch = 1
+        constructor(t: string) {
+          this.text = t
+        }
+      }
+    )
+
+    render(<App />)
+
+    // Enter Lesson 0 -> tap inline English word 'light' in PrincipleStepView
+    fireEvent.click(screen.getByRole('button', { name: /进入第 0 课/ }))
+    const lightTokens = screen.getAllByTitle('点击朗读 light')
+    expect(lightTokens.length).toBeGreaterThanOrEqual(1)
+    fireEvent.click(lightTokens[0])
+    await waitFor(() => expect(speakMock).toHaveBeenCalled())
+    expect(speakMock.mock.calls.at(-1)?.[0]?.text).toBe('light')
+
+    // Go to RuleDeduceView (Step 2) -> tap an inline English word inside Q1 question
+    fireEvent.click(screen.getByRole('button', { name: /看透原理了，验证一下/ }))
+    speakMock.mockClear()
+
+    const couldTokens = screen.getAllByTitle('点击朗读 Could')
+    expect(couldTokens.length).toBeGreaterThanOrEqual(1)
+    fireEvent.click(couldTokens[0])
+    await waitFor(() => expect(speakMock).toHaveBeenCalled())
+    expect(speakMock.mock.calls.at(-1)?.[0]?.text).toBe('Could')
+
+    // Complete Q1 to reach Q2 which has inline English words inside an unselected option button
+    fireEvent.click(screen.getByRole('button', { name: /英语用「往后退一格」统一表达距离感/ }))
+    fireEvent.click(screen.getByRole('button', { name: /下一题/ }))
+    speakMock.mockClear()
+
+    // Tap 'accord' inside the first option button: should speak 'accord' WITHOUT selecting the option!
+    const accordToken = screen.getByTitle('点击朗读 accord')
+    fireEvent.click(accordToken)
+    await waitFor(() => expect(speakMock).toHaveBeenCalledTimes(1))
+    expect(speakMock.mock.calls[0]?.[0]?.text).toBe('accord')
+    // Option explanation ('太震撼了吧') must NOT be visible yet because stopPropagation prevented option selection!
+    expect(screen.queryByText(/太震撼了吧/)).toBeNull()
+  })
 })

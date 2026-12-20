@@ -163,8 +163,8 @@ export const MASTER_LESSONS: MasterLesson[] = [
           '清浊辅音配对（p/b, t/d, k/g, f/v, s/z）不仅省去一半发音记忆，还直接解释了以后所有名词复数 -s 与过去式 -ed 的读音变化（清配清读 /s, t/，浊配浊读 /z, d/），甚至解释了 breath(/θ/) 与 breathe(/ð/) 的词性切换！',
         keyPoints: [
           {
-            head: '1. 字母名 ≠ 字母音（拼词只用「字母音」）',
-            body: '字母 C 的名字叫「西 /siː/」，但在单词里它的默认声音是喉咙后部轻爆破 /k/；字母 A 名字叫 /eɪ/，但在闭口短词里发大口 /æ/。死背 "C-A-T" 永远拼不出 cat，按声音 /k/ + /æ/ + /t/ 一滑就出来了。',
+            head: '1. 字母名 ≠ 字母音（拼词只用「字母音」，不会读直接点任意英文词听原声）',
+            body: '字母 C 的字母名读 /siː/，但在单词里它的默认拼读音是舌根轻爆破 /k/；字母 A 的字母名读 /eɪ/，但在闭口短词里发大口短音 /æ/。按字母名 C-A-T 连念永远拼不出 cat，按拼读音 /k/ + /æ/ + /t/ 一滑就自然出来了。',
             example: 'c(/k/) + a(/æ/) + t(/t/) → cat /kæt/',
             speak: 'cat',
           },
@@ -352,7 +352,7 @@ export const MASTER_LESSONS: MasterLesson[] = [
           },
           {
             head: '原因 2：古英语喉擦音 gh 消失，留下「补偿拉长」化石（igh / ough / eigh）',
-            body: '六百年前 light 里的 gh 真的发喉音 /x/（像德语 Nacht）。后来人们嘴懒不再发 gh，为了弥补省掉的时间，把前面的元音拉长成了 /aɪ/！所以 [igh] 必须绑成一个整体音盒，记住 1 个 -igh-，直接通杀 light / night / bright / flight / sight。',
+            body: '六百年前 light 里的 gh 真的发舌根清擦音 /x/（舌根抬向软腭摩擦送气）。后来人们嘴懒不再发 gh，为了弥补省掉的时间，把前面的元音拉长成了 /aɪ/！所以 [igh] 必须绑成一个整体音盒，记住 1 个 -igh-，直接通杀 light / night / bright / flight / sight。',
             example: '[l][igh][t] · [n][igh][t] · [br][igh][t]',
             speak: 'light, night, bright, flight',
           },
@@ -435,11 +435,11 @@ export const MASTER_LESSONS: MasterLesson[] = [
         coreWhy:
           '音节数 = 发声元音核的个数。两个元音之间夹着辅音时，从哪下刀绝不是靠感觉，而是服从下面 4 条硬规则：',
         crossDomainLink:
-          '这里学的「重音夺能 + 非重读弱化为 /ə/」（总律一·声学经济律），正是后面听懂母语连读、以及欣赏莎士比亚抑扬格五音步诗歌心跳（da-DUM）的同一把总钥匙！',
+          '这里学的「重音夺能 + 非重读弱化为 /ə/」（总律一·声学经济律），正是后面听懂母语连读、以及欣赏莎士比亚抑扬格五音步诗歌心跳（轻—重交替）的同一把总钥匙！',
         keyPoints: [
           {
             head: '铁律 1 · 先剥固定词缀（前缀 + 拉丁后缀）',
-            body: '见到 un-/re-/pre-/trans- 和 -tion(/ʃən/)/-ture(/tʃər/)/-ment/-able，第一刀先把它们整块切下来。而且 -tion 和 -ity 有「重音磁铁效应」——重音永远砸在它们前面那一格！（na-TION → NA-tion, cla-RI-ty → CLA-ri-ty）',
+            body: '见到 un-/re-/pre-/trans- 和 -tion(/ʃən/)/-ture(/tʃər/)/-ment/-able，第一刀先把它们整块切下来。而且 -tion 和 -ity 有「重音磁铁效应」——重音永远砸在它们前面那一格！（如 nation /ˈneɪ.ʃən/ 重音在首节，clarity /ˈkler.ə.ti/ 重音在首节）',
             example: 'un | com | fort | a | ble · in | for | ma | tion',
             speak: 'uncomfortable, information',
           },
@@ -457,8 +457,8 @@ export const MASTER_LESSONS: MasterLesson[] = [
           },
           {
             head: '铁律 4 · 重音夺能与弱化音 /ə/（Schwa）',
-            body: '英语不是中文「字字饱满」，而是把 80% 音量砸在重读音节上，其余非重读的 a/e/i/o/u 全都因口腔省力塌缩成一个轻快模糊的 /ə/（如 moment 第二个音节不是 ment 而是 mənt）。',
-            example: 'MO-mənt · NA-tʃər · BA-na-nə',
+            body: '英语不是中文「字字饱满」，而是把 80% 音量砸在重读音节上，其余非重读的 a/e/i/o/u 全都因口腔省力塌缩成一个轻快模糊的 /ə/（如 moment 第二个音节弱读为 /mənt/，点词可直接听原声）。',
+            example: 'moment /ˈmoʊ.mənt/ · nature /ˈneɪ.tʃər/ · banana /bəˈnæn.ə/',
             speak: 'moment, banana',
           },
         ],
@@ -1263,7 +1263,7 @@ export const MASTER_LESSONS: MasterLesson[] = [
           rows: [
             ['无主语留白：「松下问童子，言师采药去」谁问谁答全靠神会', '精密主客定位：每个 I / he / which 像钢梁把意识流牢牢架起'],
             ['意象并置：「枯藤老树昏鸦」零动词直接拼出画面', '动词与圆周句悬念（Periodic Sentence）：层层铺垫从句，句尾最后一个词轰然落锤'],
-            ['平仄声调与字数对仗（方块字音乐性）', '重音节拍心跳（da-DUM）+ 头韵（Alliteration）+ 辅音质感'],
+            ['平仄声调与字数对仗（方块字音乐性）', '重音节拍心跳（轻—重交替）+ 头韵（Alliteration）+ 辅音质感'],
             ['借景抒情、含蓄朦胧、物我合一', '理性剖析、克制反讽（Understatement）、感官细节显微镜'],
           ],
         },
@@ -1329,8 +1329,8 @@ export const MASTER_LESSONS: MasterLesson[] = [
           '为什么第一阶我们就死磕「音节与重音」？因为英语文学的最高峰——诗歌与高级散文——就是用轻重音节编织的乐曲！',
         keyPoints: [
           {
-            head: '1. 抑扬格五音步（da-DUM × 5）：人类静息心跳的节拍',
-            body: '莎士比亚十四行诗第 18 首开篇："Shall I com-PARE thee TO a SUM-mer’s DAY?"——5 次轻重起伏，共 10 个音节。读出口时不需要刻意押腔，顺着单词自然重音就会浮现平稳如心跳的庄重乐感。',
+            head: '1. 抑扬格五音步（轻—重 × 5）：人类静息心跳的节拍',
+            body: '莎士比亚十四行诗第 18 首开篇："Shall I compare thee to a summer’s day?"（重音依次落在 I · -pare · to · sum- · day）——5 次轻重起伏，共 10 个音节。读出口时不需要刻意押腔，顺着单词自然重音就会浮现平稳如心跳的庄重乐感。',
             speak: 'Shall I compare thee to a summer’s day? Thou art more lovely and more temperate.',
           },
           {
@@ -1357,7 +1357,7 @@ export const MASTER_LESSONS: MasterLesson[] = [
           '冬雨开始轻轻飘落，\n柔影在门畔悄然聚拢；\n一盏静灯点亮素墙，\n字句比从前更加澄明。',
         architectureNotes: [
           'ABAB 精准押韵：fall / wall（/ɔːl/）与 door / before（/ɔːr/）',
-          '轻重交替起伏（The WIN-ter RAIN be-GINS to FALL）自然流淌',
+          '轻重交替起伏（The winter rain begins to fall，重音落在 win- · rain · -gins · fall）自然流淌',
           '拉丁词 illuminates（来自词根 lum 光）与古英语简单词 fall/wall/door 混搭，既有朴素画面又有光华质感！',
         ],
         cuesZh: [

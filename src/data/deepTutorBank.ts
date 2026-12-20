@@ -15,7 +15,7 @@ export const LESSON_TUTOR_PACKS: Record<string, LessonTutorPack> = {
         id: 'm0-b1',
         symptom: '「四大总律」听起来太抽象，还是没感觉怎么用？',
         plainAnalogy: '把语言想象成手机的「省电模式 + 模块化零件」：英语不是老天随便发明的，它像一个极度怕麻烦的工程师设计的系统——省力（声学经济律）、复用零件（词素裂变律）、先说重点（形合建筑律）、一尺多用（距离隐喻律）。',
-        extraExample: '举个最直观的日常例子：你看单词 "comfortable"（舒服的），书面上 11 个字母，但老外口语因为「声学经济律（省力）」只念 3 拍 COMF-tər-bəl，把中间的 or 和 a 全吞软了！再看 "record"（记录），因为「词素裂变律」= re(回)+cord(心) → 记回到心里！每条怪现象背后都有具体物理/画面原因。',
+        extraExample: '举个最直观的日常例子：你看单词 "comfortable"（舒服的），书面上 11 个字母，但母语口语因为「声学经济律（省力）」只念 3 拍 /ˈkʌmf.tə.bəl/（直接点 comfortable 听原声），把中间非重读元音全省力弱化了！再看 "record"（记录），因为「词素裂变律」= re-(回)+cord(心) → 记回到心里！每条怪现象背后都有具体物理/画面原因。',
         labId: 'voicing-mouth',
         stepByStep: [
           '不需要你现在背住 4 条总律！你只需记住一件事：以后每遇到英语的「怪现象」，背后都不是乱规定的，都有物理或心理原因。',
@@ -23,7 +23,7 @@ export const LESSON_TUTOR_PACKS: Record<string, LessonTutorPack> = {
           '为什么英文总是先把「谁干了啥」放最前面？因为「建筑律」——先立主梁，再挂装饰。',
         ],
         audioContrasts: [
-          { label: '感受重音夺能：BA-na-na', speak: 'banana', tip: '中间 na 最响亮，前后两个 a 都弱成轻哼 /ə/' },
+          { label: '感受重音夺能：banana /bəˈnæn.ə/', speak: 'banana', tip: '第 2 音节重读最响亮，首尾两个 a 均放松弱化为 /ə/' },
         ],
         miniDrill: [
           {
@@ -72,33 +72,33 @@ export const LESSON_TUTOR_PACKS: Record<string, LessonTutorPack> = {
       {
         id: 'm1-b1',
         symptom: '还是分不清「字母名」和「字母音」到底差在哪里？',
-        plainAnalogy: '就像一把吉他上的 6 根弦：它的「名字」叫一弦、二弦、三弦，但你拨动它发出的「声音」是 Mi、Si、Sol。你弹曲子用的是发出的声音，不是嘴里念「一弦、二弦」！',
-        extraExample: '再类比汉字拼音：字母表里 b 叫「玻」、a 叫「啊」；但你读「爸（b-a）」时，是嘴唇轻碰直接滑过去，不是慢吞吞念「玻——啊」。英语 26 个字母也一样：拼词时一律只发它的短促工作音！如 d=/d/ + o=/ɑː/ + g=/ɡ/ → dog。',
+        plainAnalogy: '就像一把吉他上的 6 根弦：每根弦有它的编号名称（1 弦、2 弦、3 弦），但拨动它时发出的是实际乐音。拼读单词用的是字母在词里发出的实际声音（字母音），而不是背字母表时的名称（字母名）。不会读的词直接点英文即可听原声！',
+        extraExample: '对比点听下面几个词：dog 是 /d/ + /ɑː/ + /ɡ/ 三个短音滑成；bed 是 /b/ + /e/ + /d/ 滑成；sit 是 /s/ + /ɪ/ + /t/ 滑成。页面上所有带虚线下划线的英文词都可以直接点一下听标准读音！',
         labId: 'voicing-mouth',
         stepByStep: [
-          '小时候背 ABC 歌，背的全是字母的「名字」：C 叫「西」，A 叫「诶」，T 叫「提」。',
-          '但如果把字母名连起来读 cat，会变成「西-诶-提」，完全不是猫！',
-          '每个字母进到单词里干活时，用的是它的「工作声音（字母音）」：c 干活发轻咳 /k/，a 干活发大口 /æ/，t 干活发轻弹 /t/ → 连滑过去就是 /kæt/（cat）！',
+          '背字母表 ABC 时念的是「字母名」：C 的字母名是 /siː/，A 是 /eɪ/，T 是 /tiː/。',
+          '但如果直接把三个字母名 /siː/-/eɪ/-/tiː/ 连起来念，完全读不出 cat /kæt/！',
+          '字母进入单词拼读时，一律改用短促干脆的「拼读音（字母音）」：c 发清爆破 /k/，a 发大口短元音 /æ/，t 发舌尖清爆破 /t/ → 顺滑连起来就是 cat /kæt/！',
         ],
         audioContrasts: [
-          { label: '按声音滑读 cat (/k/-/æ/-/t/)', speak: 'cat', tip: '注意开头是轻咳 /k/，不是「西」' },
-          { label: '按声音滑读 map (/m/-/æ/-/p/)', speak: 'map', tip: 'm 是闭唇哼 /m/，不是念「艾姆」' },
+          { label: '按拼读音滑读：cat (/k/·/æ/·/t/)', speak: 'cat', tip: '开头 c 发舌根清爆破 /k/，不读字母名 /siː/' },
+          { label: '按拼读音滑读：map (/m/·/æ/·/p/)', speak: 'map', tip: '开头 m 双唇闭合发鼻音 /m/，不读字母名 /em/' },
         ],
         miniDrill: [
           {
-            prompt: '转向热身 1：单词 "sun" 里第一个字母 s，拼读时应该用它的字母名「艾斯」还是它的工作声音「轻吹嘶声 /s/」？',
+            prompt: '转向热身 1：拼读单词 "sun" 时，开头的字母 s 应该发它的字母名 /es/，还是发清擦音 /s/？（可点 sun 听原声）',
             speak: 'sun',
             options: [
-              { text: '用工作声音 /s/（像轻轻漏气嘶一声），后面滑接 /ʌ/ + /n/', explain: '完全正确！记死这一步：拼读任何单词，永远忘掉字母名字，只念工作声音！', correct: true },
-              { text: '念字母名字「艾斯-优-恩」', explain: '字母名字只用来拼给别人听（比如报邮箱地址），绝对不能用来读单词。', correct: false },
+              { text: '发清擦音 /s/（齿缝送气），再顺滑连上 /ʌ/ + /n/ → sun /sʌn/', explain: '完全正确！拼读任何单词，永远忘掉字母名，直接把各个音素滑连起来。', correct: true },
+              { text: '逐个念出三个字母名 /es/-/juː/-/en/', explain: '字母名只用于口头拼写字母（如报姓名拼写），不能用来拼读单词发音。', correct: false },
             ],
           },
           {
-            prompt: '转向热身 2：那单词 "mat"（垫子）由哪 3 个工作声音滑成？',
+            prompt: '转向热身 2：单词 "mat"（垫子）由哪 3 个音素顺滑拼成？（点 mat 可直接听读音）',
             speak: 'mat',
             options: [
-              { text: '闭唇鼻音 /m/ → 大口短音 /æ/ → 舌尖轻弹 /t/', explain: '漂亮！你刚刚已经用纯声音拼出了第一个词！', correct: true },
-              { text: '艾姆 → 诶 → 提', explain: '那是字母名字，连起来读不出 mat。', correct: false },
+              { text: '双唇鼻音 /m/ → 大口短元音 /æ/ → 舌尖清爆破 /t/（/mæt/）', explain: '漂亮！你已经掌握用纯音素直接滑读单词的核心动作了！', correct: true },
+              { text: '按三个字母名 /em/ → /eɪ/ → /tiː/ 连念', explain: '那是字母表名称，无法拼出 /mæt/。', correct: false },
             ],
           },
         ],
@@ -106,25 +106,25 @@ export const LESSON_TUTOR_PACKS: Record<string, LessonTutorPack> = {
       {
         id: 'm1-b2',
         symptom: '摸喉结还是感觉不出「清辅音」和「浊辅音」的区别？',
-        plainAnalogy: '把两只手掌轻轻捂住自己的双耳！发「嘶——（sssss）」耳朵里只有风声（清音）；嘴型丝毫不动，开始发「滋——（zzzzz）」，耳朵里立刻像有只蜜蜂嗡嗡震天响（浊音）！',
-        extraExample: '为什么这个练习极重要？你现在去「2. 动手实验」里的口腔实验室，反复切换 fan(/f/) ↔ van(/v/) 和 think(/θ/) ↔ this(/ð/)，亲眼看上牙轻搭下唇与声带波浪，练 1 分钟胜过看 10 页书！',
+        plainAnalogy: '把两只手掌轻轻捂住自己的双耳！发清擦音 /s/（如 sip 开头）时，耳朵里只有纯气流摩擦声；口型丝毫不动、开启声带发浊擦音 /z/（如 zip 开头），颅骨立刻把声带共鸣传进耳朵里！',
+        extraExample: '现在切到「2 动手实验」里的口腔实验室，反复点听 fan(/f/) ↔ van(/v/) 和 think(/θ/) ↔ this(/ð/)，对照口腔接触图练 1 分钟，比看十页文字更直观！',
         labId: 'voicing-mouth',
         stepByStep: [
-          '为什么捂耳朵比摸喉结灵 10 倍？因为声带震动会通过颅骨直接传进内耳，震不震动一秒分明！',
-          '清音（p, t, k, f, s）= 只喷气流，颅骨安静；浊音（b, d, g, v, z）= 同样口型，启动声带引擎。',
-          '为什么必须懂清浊？因为后面背单词复数和过去式（books 读 /s/，dogs 读 /z/）全靠「清配清、浊配浊」省力自动决定！',
+          '为什么捂住双耳最清楚？因为声带震动会通过骨骼直接传导到内耳，震与不震一秒分清。',
+          '清辅音（/p, t, k, f, s, θ/）= 只送气流，声带静止；浊辅音（/b, d, ɡ, v, z, ð/）= 完全相同的唇舌位置，开启声带震动。',
+          '这组配对还会直接贯通后面的语法词尾读音：清辅音后加 -s 读清音 /s/（books），浊辅音后加 -s 读浊音 /z/（dogs）。',
         ],
         audioContrasts: [
-          { label: '清 vs 浊：sip（轻嘶）vs zip（嗡震）', speak: 'sip, zip', tip: '只差声带震不震动' },
-          { label: '清 vs 浊：fan（轻吹）vs van（震唇）', speak: 'fan, van', tip: '上牙都轻咬下唇，van 震动声带' },
+          { label: '清 vs 浊对比：sip (/s/) vs zip (/z/)', speak: 'sip, zip', tip: '唇齿不动，只差声带是否开启震动' },
+          { label: '清 vs 浊对比：fan (/f/) vs van (/v/)', speak: 'fan, van', tip: '上齿均轻触下唇，van 开启声带震动' },
         ],
         miniDrill: [
           {
-            prompt: '物理实测：现在捂住耳朵分别轻念 "fan" 和 "van" 的开头音，哪一个会让你的耳朵里嗡嗡震动？',
+            prompt: '物理实测：点听并跟读 "fan" 和 "van"，哪一个词的开头辅音需要开启声带震动？',
             speak: 'fan, van',
             options: [
-              { text: 'van 的 /v/（浊辅音，上牙咬下唇+声带震动）', explain: '太棒了！顺便你也把中国人最容易读错的 /v/ 彻底攻破了（绝对不读成 w）！', correct: true },
-              { text: 'fan 的 /f/ 会剧烈震动', explain: '/f/ 是清辅音，只有牙齿和嘴唇摩擦的风声，声带不震。', correct: false },
+              { text: 'van 的 /v/（浊唇齿擦音：上齿轻触下唇 + 声带震动）', explain: '到位！掌握上齿触下唇+声带震动，就彻底分清了 van 与 wan 的区别。', correct: true },
+              { text: 'fan 的 /f/ 需要声带震动', explain: '/f/ 是清辅音，只有上齿与下唇之间的气流声，声带不震动。', correct: false },
             ],
           },
         ],
@@ -181,14 +181,14 @@ export const LESSON_TUTOR_PACKS: Record<string, LessonTutorPack> = {
       {
         id: 'm3-b1',
         symptom: '我还是不理解：为什么 light 有 5 个字母，却只拆成 3 个音盒？',
-        plainAnalogy: '就像汉语拼音里的 "zhuang"（庄）：它有 6 个字母，但你拼读时绝不会拆成 z-h-u-a-n-g 六份去背，而是分成「zh + u + ang」3 个声音块！英语里的 sh、igh、tch 完全就是英语的「zh、ch、ang」！',
-        extraExample: '再对比两个你认识的词：\n· phone（电话，5 字母）→ 其实只有 3 个音：[ph=/f/] + [o=/oʊ/] + [n=/n/]（尾 e 静音拉长 o）。\n· thought（思考过，7 字母！）→ 嘴巴竟然只动 3 下：[th=/θ/] + [ough=/ɔː/] + [t=/t/]！\n切到「2. 动手实验」用 600 年时光机亲眼看 gh 是怎么消失的！',
+        plainAnalogy: '就像钢琴上的和弦或电脑上的组合快捷键：两三个键同时按下，只发出 1 个整体指令！英语里的 sh、igh、tch 就是绑在一起只发 1 个独立音素的「连体字母块」，绝不能拆成单字母逐个念。',
+        extraExample: '再对比两个你认识的词（点英文词即可听原声）：\n· phone（电话，5 字母）→ 其实只有 3 个音：[ph=/f/] + [o=/oʊ/] + [n=/n/]（尾 e 静音拉长 o）。\n· thought（思考过，7 字母！）→ 嘴巴竟然只动 3 下：[th=/θ/] + [ough=/ɔː/] + [t=/t/]！\n切到「2. 动手实验」用 600 年时光机亲眼看 gh 是怎么消失的！',
         labId: 'soundbox-history',
         stepByStep: [
           '人脑记拼写不是像照相机死拍 5 个散字母，而是按「声音格子」对号入座。',
-          '请你慢读一遍 light（/laɪt/），数一数嘴巴一共动了几下？只有 3 下：① 舌尖顶 /l/ → ② 嘴滑出 /aɪ/ → ③ 舌尖弹 /t/！',
+          '点一下 light（/laɪt/）慢听一遍，数一数嘴巴一共动了几下？只有 3 下：① 舌尖顶齿龈 /l/ → ② 双元音滑出 /aɪ/ → ③ 舌尖清爆破 /t/！',
           '既然嘴巴只发 3 个音，拼写上就只能开 3 个抽屉：[ l ] 装 /l/，[ igh ] 整个装 /aɪ/（因为历史静音 gh 绑在 i 身上拉长它），[ t ] 装 /t/！',
-          '一旦你把 igh 当成 1 个像汉语拼音 ang 一样的整块，记住这 1 块，light / night / bright / flight / sight / might / right 一瞬间全会拼！',
+          '一旦你把 -igh- 当成 1 个整体音块，记住这 1 块，light / night / bright / flight / sight / might / right 一瞬间全会拼、全会读！',
         ],
         audioContrasts: [
           { label: '3 个音块：l + igh + t = light', speak: 'light', tip: '嘴巴只动 3 下，不是 5 下' },
@@ -199,8 +199,8 @@ export const LESSON_TUTOR_PACKS: Record<string, LessonTutorPack> = {
             prompt: '数抽屉热身：单词 "ship"（船，读 /ʃɪp/）有 4 个字母，按声音数应该装进几个音盒？',
             speak: 'ship',
             options: [
-              { text: '3 个音盒：[sh] + [i] + [p]（sh 像汉语拼音里的 sh，是一个整体音）', explain: '彻底开窍了！原来英语拆音盒和汉语拼音拆声母韵母一模一样！', correct: true },
-              { text: '4 个音盒：[s] + [h] + [i] + [p]', explain: '如果拆开，s 读「嘶」、h 读「呵」，拼不出「嘘 /ʃ/」的音。', correct: false },
+              { text: '3 个音盒：[sh] + [i] + [p]（双字母 sh 合发 1 个清擦音 /ʃ/）', explain: '彻底开窍了！按真实音素数装进音盒，拼写和读音立刻严丝合缝！', correct: true },
+              { text: '4 个音盒：[s] + [h] + [i] + [p]', explain: '如果拆开，分别发 /s/ 和 /h/，拼不出单音素 /ʃ/（点 ship 直接听原声）。', correct: false },
             ],
           },
           {
@@ -284,24 +284,24 @@ export const LESSON_TUTOR_PACKS: Record<string, LessonTutorPack> = {
       {
         id: 'm4-b2',
         symptom: '还是听不懂弱化音 /ə/（Schwa）到底怎么发？',
-        plainAnalogy: '就像中文里的轻声！念「妈妈」「桌子」「石头」时，第二个字你完全不用力，嘴巴轻轻一带就滑过去了。英语的 /ə/ 就是「英语里的轻声」——嘴巴彻底放松，喉咙轻哼一声极短的「呃」。',
-        extraExample: '再听这 3 个词：about（重音在 bout，前面 a 轻哼 ə）、pencil（重音在 pen，后面 cil 轻哼 səl）、problem（重音在 prob，后面 lem 轻哼 ləm）。千万别把每个字母都咬牙切齿读满！',
+        plainAnalogy: '它是英语里最放松的中性元音：舌头和嘴唇完全不使劲、保持自然放松位置，短促轻巧地滑过去（切忌用中文汉字给它注音，直接点下面英文单词听母语者的轻重反差最准！）。',
+        extraExample: '依次点听这 3 个词：about（重音在第二格 bout，开头 a 极轻滑过 /ə/）、pencil（重音在 pen，后格轻滑过 /səl/）、problem（重音在 prob，后格轻滑过 /ləm/）。千万别把每个音节都平均用力读满！',
         labId: 'syllable-scissors',
         stepByStep: [
-          '中国人读英语显得「像机器人、一字一顿」，90% 是因为把每个元音都读得太饱满了（比如把 moment 读成「莫-门特」）。',
-          '其实母语者只用力读重音那一格（MO），后面的 ment 能量归零，变成极轻的 mənt。',
-          '只要你敢把非重读音节大胆「偷懒轻读」，你的英语立刻自带母语呼吸感！',
+          '非母语者读英语显得生硬一字一顿，往往是因为把非重读元音也发得过于饱满（例如把 moment 的第二音节也重读成 /ment/）。',
+          '母语者把 80% 音量给第一格重音（/ˈmoʊ/），第二格能量收掉，元音自然弱化为轻短的 /mənt/。',
+          '只要把重读音节拉饱满、非重读音节大胆放松轻读，你的英语立刻出现地道的节奏起伏。',
         ],
         audioContrasts: [
-          { label: '听重轻反差：MO-mənt · NA-tʃər · BA-na-nə', speak: 'moment, nature, banana', tip: '留心非重读音节有多轻快' },
+          { label: '点听重轻落差：moment · nature · banana', speak: 'moment, nature, banana', tip: '留意非重读音节轻快短促的 /ə/' },
         ],
         miniDrill: [
           {
-            prompt: '快速判断：单词 "about"（关于，重音在第二格 bout），开头的字母 a 不重读，应该怎么发？',
+            prompt: '听音辨析：点听单词 "about"（重音在第二音节 /əˈbaʊt/），开头的非重读字母 a 应该怎么处理？',
             speak: 'about',
             options: [
-              { text: '嘴巴放松极轻带过 /ə/（/əˈbaʊt/），绝不重读成「诶」或「阿」', explain: '完全到位！这就是声学经济律在单词里的最直接体现。', correct: true },
-              { text: '用力发成字母 A 本名 /eɪ/', explain: '非重读元音用力读字母名会让母语者觉得极其生硬。', correct: false },
+              { text: '口腔完全放松、极轻极短地滑过中性弱元音 /ə/，把力量留给后面的 bout', explain: '完全到位！这就是声学经济律在单词发音里的直接体现。', correct: true },
+              { text: '用力重读成饱满的长元音 /eɪ/ 或 /ɑː/', explain: '非重读元音如果重读，会彻底破坏英语的自然重音节拍。', correct: false },
             ],
           },
         ],
@@ -677,23 +677,23 @@ export const LESSON_TUTOR_PACKS: Record<string, LessonTutorPack> = {
     branches: [
       {
         id: 'm15-b1',
-        symptom: '还是听不出「抑扬格心跳（da-DUM）」怎么数、怎么读？',
-        plainAnalogy: '把手放在胸口听自己的心跳：扑-通、扑-通、扑-通（轻-重、轻-重、轻-重）。英语里绝大多数双音节词天然就带扑通节拍，比如 a-LIVE、to-NIGHT、be-FORE、a-GAIN！',
+        symptom: '还是听不出「抑扬格心跳（轻—重节拍）」怎么数、怎么读？',
+        plainAnalogy: '把手放在胸口感受静息心跳：「轻—重、轻—重」。英语里大量双音节词天然就是前轻后重的节拍，直接点下面英文词听原声：alive、tonight、before、again！',
         stepByStep: [
-          '大声念这几个词，重拍敲一下桌子：to-DAY（扑-通）、a-LONE（扑-通）、be-GIN（扑-通）。',
-          '把 4 个「扑通」连起来就是一句天然的英文诗：The NIGHT be-GINS to FALL a-GAIN（扑通 · 扑通 · 扑通 · 扑通）！',
-          '不需要刻意装腔作势，只要选对重音位置交错的词，念出来自然就像一首有心跳的歌！',
+          '依次点听这些双音节词，留意第二拍明显更响更长：today (/təˈdeɪ/)、alone (/əˈloʊn/)、begin (/bɪˈɡɪn/)。',
+          '把 4 组「轻—重」连成一句，就成了天然的英文格律诗：The night begins to fall again（点下方音频直接听起伏）！',
+          '不需要刻意拿腔拿调，顺着每个词原本的重音位置轻重交替读出来，音乐感自然就出来了。',
         ],
         audioContrasts: [
-          { label: '听 4 次心跳：The night begins to fall again.', speak: 'The night begins to fall again.', tip: 'the NIGHT / be-GINS / to FALL / a-GAIN' },
+          { label: '点听 4 组轻重心跳：The night begins to fall again.', speak: 'The night begins to fall again.', tip: '重音落在 night · -gins · fall · -gain' },
         ],
         miniDrill: [
           {
-            prompt: '节拍实测：下面哪一个词自带「轻-重（扑-通）」抑扬格心跳？',
+            prompt: '节拍听辨：分别点听 tonight 和 quiet，哪一个词是「前轻后重」的抑扬格节拍？',
             speak: 'tonight, quiet',
             options: [
-              { text: 'to-NIGHT（轻-重：扑-通！）', explain: '耳朵彻底开窍了！quiet 是「重-轻（QUI-et）」，而 tonight 是完美的「轻-重（to-NIGHT）」！', correct: true },
-              { text: 'QUI-et（重-轻）', explain: 'QUI-et 重音在第一格，是「重-轻」跌落步，不是「轻-重」扬步。', correct: false },
+              { text: 'tonight (/təˈnaɪt/：前轻后重)', explain: '耳朵非常准！quiet (/ˈkwaɪ.ət/) 重音在第一音节（前重后轻），而 tonight 重音在第二音节（前轻后重）！', correct: true },
+              { text: 'quiet (/ˈkwaɪ.ət/：前重后轻)', explain: '点一下 quiet 听原声：第一音节 /ˈkwaɪ/ 更响，第二音节 /ət/ 轻收，属于前重后轻。', correct: false },
             ],
           },
         ],

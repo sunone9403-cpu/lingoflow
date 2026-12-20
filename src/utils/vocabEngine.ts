@@ -274,7 +274,7 @@ export function explainWordOrthography(
     const sample = digraphs[0]
     let hist = `「${sample.grapheme}」在英语语音史里只对应 1 个独立音素 ${sample.ipa}，拆成单个字母就会读错，所以正字法必须把它们锁在同一个音盒里整体记忆。`
     if (sample.grapheme === 'igh' || sample.grapheme === 'ough' || sample.grapheme === 'eigh') {
-      hist = `为什么有不发音的 gh？古英语时期 gh 曾发类似德语/汉语 h 的喉擦音 /x/，后来人们偷懒不再发这个摩擦音，但印刷术已把拼写定死，于是 gh 留下做「把前面元音拉长」的记号。`
+      hist = `为什么有不发音的 gh？古英语时期 gh 曾发舌根抬向软腭摩擦送气的清擦音 /x/，后来人们口语省力不再发这个摩擦音，但印刷术已把拼写定死，于是 gh 留下做「把前面元音拉长」的记号。`
     } else if (sample.grapheme === 'kn' || sample.grapheme === 'wr') {
       hist = `古日耳曼语里 ${sample.grapheme} 的两个字母原本都要发音，后来语速加快、唇舌省力脱落了首辅音，拼写却保留了历史化石。`
     } else if (sample.grapheme === 'ph' || (sample.grapheme === 'ch' && sample.ipa === '/k/') || sample.grapheme === 'rh') {

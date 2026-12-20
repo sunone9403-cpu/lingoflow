@@ -8,6 +8,7 @@ import {
 import type { UserSettings } from '../types'
 import { speakText } from '../utils/audio'
 import { InteractiveConceptLab, type ConceptLabId } from './InteractiveConceptLabs'
+import { ClickableText } from './ClickableText'
 
 const ALL_LABS: { id: ConceptLabId; name: string }[] = [
   { id: 'voicing-mouth', name: '口腔清浊' },
@@ -141,7 +142,9 @@ export function GrandTheoryModal({ open, settings, onClose }: GrandTheoryModalPr
                   {activeAxiom.metaphor}
                 </div>
                 <h2 className="text-[17.5px] font-semibold text-[var(--ink)]">{activeAxiom.title}</h2>
-                <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed">{activeAxiom.essence}</p>
+                <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed">
+                  <ClickableText text={activeAxiom.essence} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                </p>
               </div>
 
               {/* Clean SVG 1-to-4 radiation map */}
@@ -184,9 +187,13 @@ export function GrandTheoryModal({ open, settings, onClose }: GrandTheoryModalPr
                       <span className="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-semibold shrink-0 whitespace-nowrap mt-0.5">
                         {u.domain}
                       </span>
-                      <span className="text-[13px] font-semibold text-[var(--ink)] leading-snug">{u.phenomenon}</span>
+                      <span className="text-[13px] font-semibold text-[var(--ink)] leading-snug">
+                        <ClickableText text={u.phenomenon} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                      </span>
                     </div>
-                    <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{u.whySameLaw}</p>
+                    <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
+                      <ClickableText text={u.whySameLaw} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                    </p>
                   </div>
                 ))}
               </div>
@@ -210,7 +217,9 @@ export function GrandTheoryModal({ open, settings, onClose }: GrandTheoryModalPr
                     <span className="text-[12.5px] font-semibold text-[var(--warm)]">{p.direction}</span>
                   </div>
                   <div className="text-[12.5px] text-[var(--ink-muted)]">画面：{p.physicalImage}</div>
-                  <div className="text-[12px] font-serif-en text-[var(--ink)] pt-0.5">{p.sample}</div>
+                  <div className="text-[12px] font-serif-en text-[var(--ink)] pt-0.5">
+                    <ClickableText text={p.sample} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -265,7 +274,7 @@ export function GrandTheoryModal({ open, settings, onClose }: GrandTheoryModalPr
                 </div>
 
                 <p className="text-[12px] text-[var(--ink-muted)] leading-relaxed border-t border-[var(--border)] pt-2">
-                  {g.ahaNote}
+                  <ClickableText text={g.ahaNote} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
                 </p>
               </div>
             ))}

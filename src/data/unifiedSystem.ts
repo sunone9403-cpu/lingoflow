@@ -44,7 +44,7 @@ export const FOUR_GRAND_AXIOMS: GrandAxiom[] = [
       },
       {
         domain: '诗歌美学',
-        phenomenon: '为什么英文诗不讲究中文四声平仄，而是讲究抑扬格心跳（da-DUM）？',
+        phenomenon: '为什么英文诗不讲究中文四声平仄，而是讲究抑扬格心跳（轻—重交替）？',
         whySameLaw: '轻重音节的天然落差就是英语的音乐基因——莎士比亚和弗罗斯特只是把这种日常呼吸排成了乐谱。',
       },
     ],

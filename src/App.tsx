@@ -335,7 +335,7 @@ export function App() {
         <div className="max-w-md mx-auto px-5 h-12 flex items-center justify-between">
           <div className="flex items-baseline gap-2">
             <span className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">语脉</span>
-            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow 5.0</span>
+            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow 5.1</span>
           </div>
 
           <div className="flex items-center gap-1.5">

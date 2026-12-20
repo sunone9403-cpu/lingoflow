@@ -6,6 +6,7 @@ import { RICH_LEXICON_MAP } from '../data/lexiconIndex'
 import { findOfflineRhymes, scanPoetryLine, detectRhymeScheme } from '../utils/phonicsEngine'
 import { analyzeWriting } from '../utils/writingAnalyzer'
 import { playGentleChime, speakText } from '../utils/audio'
+import { ClickableText } from './ClickableText'
 
 interface StudioAndLitViewProps {
   progress: UserProgress
@@ -264,7 +265,12 @@ function WriteStudio({
           {!hideTpl ? (
             <div className="space-y-1.5">
               <p className="font-serif-en text-[15px] leading-relaxed text-[var(--ink)] whitespace-pre-line">
-                {activeTpl.text}
+                <ClickableText
+                  text={activeTpl.text}
+                  accent={progress.settings.accent}
+                  voiceURI={progress.settings.voiceURI}
+                  rate={progress.settings.speechRate}
+                />
               </p>
               <p className="text-[12px] text-[var(--ink-muted)] whitespace-pre-line">{activeTpl.zh}</p>
             </div>
@@ -540,7 +546,7 @@ function LiteratureDissectionView({ settings }: { settings: UserProgress['settin
             </div>
             {[
               ['无主语留白，靠神气串联意象', '唯一主谓钢梁 + 从句精密链条'],
-              ['平仄四声 + 方块字对称颗粒感', '重音心跳（da-DUM）+ 头韵与辅音质感'],
+              ['平仄四声 + 方块字对称颗粒感', '重音心跳（轻—重交替）+ 头韵与辅音质感'],
               ['动态多动词，借景抒情物我合一', '无灵主语 + 冰山克制反讽 + 延迟落锤'],
               ['忌代词堆砌与冗长逻辑连接词', '三层词源温度切换（古英语短词 vs 拉丁长词）'],
             ].map(([cn, en], idx) => (
@@ -609,7 +615,9 @@ function LiteratureDissectionView({ settings }: { settings: UserProgress['settin
         {/* Core Chinese vs English Aesthetic Contrast */}
         <div className="soft-surface p-3.5 space-y-1">
           <div className="text-[11.5px] font-semibold text-[var(--accent)]">中西底层美学对比</div>
-          <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{work.coreContrast}</p>
+          <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
+            <ClickableText text={work.coreContrast} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+          </p>
         </div>
 
         {/* Optional Chinese Tang-Poetry Parallel */}
@@ -619,7 +627,9 @@ function LiteratureDissectionView({ settings }: { settings: UserProgress['settin
             <div className="text-[14.5px] font-medium text-[var(--ink)] whitespace-pre-line leading-relaxed">
               {work.cnParallel.text}
             </div>
-            <p className="text-[12px] text-[var(--ink-muted)] leading-relaxed">{work.cnParallel.compareNote}</p>
+            <p className="text-[12px] text-[var(--ink-muted)] leading-relaxed">
+              <ClickableText text={work.cnParallel.compareNote} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+            </p>
           </div>
         )}
 
@@ -648,7 +658,7 @@ function LiteratureDissectionView({ settings }: { settings: UserProgress['settin
                 >
                   <div className="space-y-1">
                     <div className="font-serif-en text-[16px] leading-relaxed text-[var(--ink)] font-medium">
-                      {sent.en}
+                      <ClickableText text={sent.en} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
                     </div>
                     <div className="text-[12.5px] text-[var(--ink-muted)]">{sent.zh}</div>
                   </div>
@@ -663,15 +673,15 @@ function LiteratureDissectionView({ settings }: { settings: UserProgress['settin
                   <div className="px-3.5 pb-3.5 pt-2 border-t border-[var(--border)] space-y-2 text-[12.5px] leading-relaxed">
                     <div>
                       <span className="font-semibold text-[var(--accent)]">主干手术：</span>
-                      <span className="text-[var(--ink)]">{sent.backbone}</span>
+                      <ClickableText text={sent.backbone} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} className="text-[var(--ink)]" />
                     </div>
                     <div>
                       <span className="font-semibold text-[var(--ink-muted)]">修饰层级：</span>
-                      <span className="text-[var(--ink-muted)]">{sent.modifiers}</span>
+                      <ClickableText text={sent.modifiers} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} className="text-[var(--ink-muted)]" />
                     </div>
                     <div className="soft-surface p-2.5">
                       <span className="font-semibold text-[var(--warm)]">美在哪里：</span>
-                      <span className="text-[var(--ink)]">{sent.aestheticWhy}</span>
+                      <ClickableText text={sent.aestheticWhy} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} className="text-[var(--ink)]" />
                     </div>
                     <button
                       type="button"
@@ -684,11 +694,11 @@ function LiteratureDissectionView({ settings }: { settings: UserProgress['settin
                       <div className="p-3 rounded-xl bg-[var(--card-soft)] space-y-1.5 text-[12px] text-[var(--ink)]">
                         <div>
                           <strong>第 1 步（先砍光修饰，只看最简单的一句）：</strong>
-                          {sent.backbone}
+                          <ClickableText text={sent.backbone} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
                         </div>
                         <div>
                           <strong>第 2 步（作者往主干上加了哪些画面配件）：</strong>
-                          {sent.modifiers}
+                          <ClickableText text={sent.modifiers} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
                         </div>
                         <div>
                           <strong>第 3 步（再大声跟读原句，听出声音与结构怎么配合）：</strong>

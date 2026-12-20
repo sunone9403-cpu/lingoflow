@@ -30,6 +30,7 @@ import { scanPoetryLine } from '../utils/phonicsEngine'
 import { SceneArt } from './SceneArt'
 import { ShadowingRecorder } from './ShadowingRecorder'
 import { LessonTutorWorkshop } from './DeepTutorWorkshop'
+import { ClickableText } from './ClickableText'
 
 interface LessonPlayerProps {
   lesson: MasterLesson
@@ -316,8 +317,18 @@ function PrincipleStepView({
 
       {/* Core WHY highlight card */}
       <div className="card-surface p-4 border-l-4 border-l-[var(--accent)] space-y-1.5">
-        <div className="text-[11px] font-semibold tracking-wide text-[var(--accent)]">底层原理 · 为什么</div>
-        <p className="text-[13.5px] text-[var(--ink)] leading-relaxed">{step.coreWhy}</p>
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-semibold tracking-wide text-[var(--accent)]">底层原理 · 为什么</span>
+          <span className="text-[10.5px] text-[var(--ink-faint)]">轻点任意英文词即朗读</span>
+        </div>
+        <p className="text-[13.5px] text-[var(--ink)] leading-relaxed">
+          <ClickableText
+            text={step.coreWhy}
+            accent={settings.accent}
+            voiceURI={settings.voiceURI}
+            rate={settings.speechRate}
+          />
+        </p>
       </div>
 
       {/* Cross-domain "一通百通" synthesis banner */}
@@ -326,7 +337,14 @@ function PrincipleStepView({
           <div className="text-[11px] font-semibold tracking-wide text-[var(--warm)]">
             一通百通 · 横向贯通
           </div>
-          <p className="text-[12.5px] text-[var(--ink)] leading-relaxed">{step.crossDomainLink}</p>
+          <p className="text-[12.5px] text-[var(--ink)] leading-relaxed">
+            <ClickableText
+              text={step.crossDomainLink}
+              accent={settings.accent}
+              voiceURI={settings.voiceURI}
+              rate={settings.speechRate}
+            />
+          </p>
         </div>
       )}
 
@@ -341,9 +359,11 @@ function PrincipleStepView({
             {step.comparison.rows.map(([left, right], idx) => (
               <div key={idx} className="grid grid-cols-2">
                 <div className="px-3.5 py-2.5 border-r border-[var(--border)] text-[var(--ink-muted)] leading-relaxed">
-                  {left}
+                  <ClickableText text={left} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
                 </div>
-                <div className="px-3.5 py-2.5 text-[var(--ink)] leading-relaxed">{right}</div>
+                <div className="px-3.5 py-2.5 text-[var(--ink)] leading-relaxed">
+                  <ClickableText text={right} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                </div>
               </div>
             ))}
           </div>
@@ -355,7 +375,9 @@ function PrincipleStepView({
         {step.keyPoints.map((kp, idx) => (
           <div key={idx} className="card-surface p-4 space-y-2">
             <div className="flex items-start justify-between gap-2">
-              <h3 className="text-[14.5px] font-semibold text-[var(--ink)] leading-snug">{kp.head}</h3>
+              <h3 className="text-[14.5px] font-semibold text-[var(--ink)] leading-snug">
+                <ClickableText text={kp.head} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+              </h3>
               {kp.speak && (
                 <button
                   type="button"
@@ -369,10 +391,12 @@ function PrincipleStepView({
                 </button>
               )}
             </div>
-            <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed whitespace-pre-line">{kp.body}</p>
+            <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed whitespace-pre-line">
+              <ClickableText text={kp.body} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+            </p>
             {kp.example && (
               <div className="soft-surface px-3 py-2 font-serif-en text-[13.5px] text-[var(--accent)] whitespace-pre-line">
-                {kp.example}
+                <ClickableText text={kp.example} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
               </div>
             )}
           </div>
@@ -420,7 +444,9 @@ function RuleDeduceView({
       <div className="space-y-1">
         <div className="text-[11px] font-semibold text-[var(--warm)]">{step.label}</div>
         <h2 className="text-[20px] font-semibold text-[var(--ink)] leading-snug">{step.title}</h2>
-        <p className="text-[13px] text-[var(--ink-muted)]">{step.insight}</p>
+        <p className="text-[13px] text-[var(--ink-muted)]">
+          <ClickableText text={step.insight} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+        </p>
       </div>
 
       <div className="card-surface p-5 space-y-4">
@@ -442,8 +468,12 @@ function RuleDeduceView({
           )}
         </div>
 
-        <div className="text-[15.5px] font-medium text-[var(--ink)] leading-relaxed">{cur.question}</div>
-        <div className="soft-surface px-3 py-2 text-[12px] text-[var(--warm)]">提示：{cur.hint}</div>
+        <div className="text-[15.5px] font-medium text-[var(--ink)] leading-relaxed">
+          <ClickableText text={cur.question} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+        </div>
+        <div className="soft-surface px-3 py-2 text-[12px] text-[var(--warm)]">
+          提示：<ClickableText text={cur.hint} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+        </div>
 
         <div className="space-y-2.5">
           {cur.options.map((opt, oIdx) => {
@@ -467,10 +497,14 @@ function RuleDeduceView({
                     : 'border-[var(--border-strong)] bg-[var(--card)]'
                 }`}
               >
-                <div className="text-[14px] font-medium text-[var(--ink)] leading-relaxed">{opt.text}</div>
+                <div className="text-[14px] font-medium text-[var(--ink)] leading-relaxed">
+                  <ClickableText text={opt.text} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                </div>
                 {selected && (
                   <div className="mt-2 pt-2 border-t border-[var(--border)] space-y-2">
-                    <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{opt.why}</p>
+                    <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
+                      <ClickableText text={opt.why} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                    </p>
                     {!opt.correct && (
                       <button
                         type="button"
@@ -535,7 +569,9 @@ function SyllableCutView({
       <div className="space-y-1">
         <div className="text-[11px] font-semibold text-[var(--warm)]">{step.label}</div>
         <h2 className="text-[20px] font-semibold text-[var(--ink)] leading-snug">{step.title}</h2>
-        <p className="text-[13px] text-[var(--ink-muted)]">{step.insight}</p>
+        <p className="text-[13px] text-[var(--ink-muted)]">
+          <ClickableText text={step.insight} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+        </p>
       </div>
 
       <div className="card-surface p-5 text-center space-y-4">
@@ -577,7 +613,9 @@ function SyllableCutView({
             <div className="text-[13px] text-[var(--ink-muted)]">{cur.ipa}</div>
             <div className="soft-surface p-3.5 text-left space-y-1">
               <div className="text-[12px] font-semibold text-[var(--accent)]">{cur.lawName}</div>
-              <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed">{cur.whySplit}</p>
+              <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed">
+                <ClickableText text={cur.whySplit} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+              </p>
             </div>
             <button
               type="button"
@@ -636,7 +674,9 @@ function RootDissectView({
       <div className="space-y-1">
         <div className="text-[11px] font-semibold text-[var(--warm)]">{step.label}</div>
         <h2 className="text-[20px] font-semibold text-[var(--ink)] leading-snug">{step.title}</h2>
-        <p className="text-[13px] text-[var(--ink-muted)]">{step.insight}</p>
+        <p className="text-[13px] text-[var(--ink-muted)]">
+          <ClickableText text={step.insight} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+        </p>
       </div>
 
       <div className="card-surface p-5 space-y-4">
@@ -709,7 +749,9 @@ function RootDissectView({
                 <Volume2 className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed">{cur.whyMeaning}</p>
+            <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed">
+              <ClickableText text={cur.whyMeaning} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+            </p>
           </div>
         )}
       </div>
@@ -785,7 +827,9 @@ function SyntaxBuildView({
       <div className="space-y-1">
         <div className="text-[11px] font-semibold text-[var(--warm)]">{step.label}</div>
         <h2 className="text-[20px] font-semibold text-[var(--ink)] leading-snug">{step.title}</h2>
-        <p className="text-[13px] text-[var(--ink-muted)]">{step.insight}</p>
+        <p className="text-[13px] text-[var(--ink-muted)]">
+          <ClickableText text={step.insight} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+        </p>
       </div>
 
       <div className="soft-surface px-3.5 py-2 text-[12.5px] font-medium text-[var(--accent)] text-center">
@@ -812,7 +856,9 @@ function SyntaxBuildView({
 
         <div className="space-y-1">
           <div className="text-[16.5px] font-semibold text-[var(--ink)]">{round.cnPrompt}</div>
-          <div className="text-[12.5px] text-[var(--warm)]">{round.structureTip}</div>
+          <div className="text-[12.5px] text-[var(--warm)]">
+            <ClickableText text={round.structureTip} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+          </div>
         </div>
 
         <div className="min-h-[60px] p-3 rounded-xl bg-[var(--card-soft)] border border-[var(--border)] flex flex-wrap gap-2 items-center">
@@ -820,12 +866,14 @@ function SyntaxBuildView({
             <span className="text-[13px] text-[var(--ink-faint)]">按上面句法骨架顺序点选积木块…</span>
           ) : (
             selected.map((c, i) => (
-              <span
+              <button
                 key={i}
-                className="px-3 py-1.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-serif-en text-[16px] font-semibold"
+                type="button"
+                onClick={() => speakText(c, { rate: 0.85, accent: settings.accent, voiceURI: settings.voiceURI })}
+                className="px-3 py-1.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-serif-en text-[16px] font-semibold active:scale-95 transition-transform"
               >
                 {c}
-              </span>
+              </button>
             ))
           )}
         </div>
@@ -861,7 +909,7 @@ function SyntaxBuildView({
           <div className="space-y-3">
             <div className="soft-surface p-3 text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
               <strong className="text-[var(--accent)]">语序解析：</strong>
-              {round.whyOrder}
+              <ClickableText text={round.whyOrder} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
             </div>
             <ShadowingRecorder
               referenceText={fullSentence}
@@ -942,7 +990,9 @@ function GuidedWriteView({
       <div className="space-y-1">
         <div className="text-[11px] font-semibold text-[var(--warm)]">{step.label}</div>
         <h2 className="text-[20px] font-semibold text-[var(--ink)] leading-snug">{step.title}</h2>
-        <p className="text-[13px] text-[var(--ink-muted)]">{step.insight}</p>
+        <p className="text-[13px] text-[var(--ink-muted)]">
+          <ClickableText text={step.insight} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+        </p>
       </div>
 
       {/* Model Card */}
@@ -974,14 +1024,14 @@ function GuidedWriteView({
         {!hidden || comparing ? (
           <div className="space-y-2.5">
             <p className="font-serif-en text-[15px] leading-relaxed text-[var(--ink)] whitespace-pre-line">
-              {step.modelText}
+              <ClickableText text={step.modelText} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
             </p>
             <p className="text-[12px] text-[var(--ink-muted)] leading-relaxed whitespace-pre-line">{step.modelZh}</p>
             <div className="soft-surface p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-[var(--accent)]">为什么这样写才地道</div>
+              <div className="text-[11px] font-semibold text-[var(--accent)]">为什么这样写才地道（点任意英文词可单读）</div>
               {step.architectureNotes.map((n, i) => (
                 <div key={i} className="text-[12px] text-[var(--ink-muted)] leading-relaxed">
-                  · {n}
+                  · <ClickableText text={n} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
                 </div>
               ))}
             </div>

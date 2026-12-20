@@ -39,6 +39,7 @@ import { findConstellationForWord } from '../data/unifiedSystem'
 import { playGentleChime, speakText, stopSpeaking } from '../utils/audio'
 import { RootConstellationStudio } from './RootConstellationStudio'
 import { WordDeepTutorModal } from './DeepTutorWorkshop'
+import { ClickableText } from './ClickableText'
 
 interface VocabEngineViewProps {
   progress: UserProgress
@@ -730,9 +731,19 @@ function ListStudySession({
               {/* Word + Syllables + IPA + Audio */}
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="font-serif-en text-[34px] font-semibold text-[var(--ink)] leading-none">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speakText(currentWord.word, {
+                        rate: settings.speechRate,
+                        accent: settings.accent,
+                        voiceURI: settings.voiceURI,
+                      })
+                    }
+                    className="font-serif-en text-[34px] font-semibold text-[var(--ink)] leading-none text-left active:text-[var(--accent)]"
+                  >
                     {currentWord.word}
-                  </div>
+                  </button>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
                     <span className="text-[var(--warm)] font-medium">{currentWord.ipa}</span>
                     {wordPrinciples.syllables.length > 1 && (
@@ -771,7 +782,9 @@ function ListStudySession({
               {currentWord.rootHint && (
                 <div className="soft-surface px-3.5 py-2.5 space-y-0.5">
                   <div className="text-[11px] font-semibold text-[var(--accent)]">词源构义（为什么是这意思）</div>
-                  <div className="text-[13px] text-[var(--ink)] leading-relaxed">{currentWord.rootHint}</div>
+                  <div className="text-[13px] text-[var(--ink)] leading-relaxed">
+                    <ClickableText text={currentWord.rootHint} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                  </div>
                 </div>
               )}
 
@@ -789,12 +802,20 @@ function ListStudySession({
                         .filter((m) => m.word !== currentWord.word)
                         .slice(0, 5)
                         .map((m) => (
-                          <span
+                          <button
                             key={m.word}
-                            className="font-serif-en text-[11.5px] px-2 py-0.5 rounded bg-[var(--card)] text-[var(--ink)]"
+                            type="button"
+                            onClick={() =>
+                              speakText(m.word, {
+                                rate: settings.speechRate,
+                                accent: settings.accent,
+                                voiceURI: settings.voiceURI,
+                              })
+                            }
+                            className="font-serif-en text-[11.5px] px-2 py-0.5 rounded bg-[var(--card)] text-[var(--ink)] active:scale-95 transition-transform"
                           >
                             {m.word} <span className="font-sans text-[10px] text-[var(--ink-muted)]">{m.zh.split('；')[0]}</span>
-                          </span>
+                          </button>
                         ))}
                     </div>
                   </div>
@@ -808,7 +829,7 @@ function ListStudySession({
                     拆读原理 · {wordPrinciples.whyLines[0].title}
                   </div>
                   <div className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
-                    {wordPrinciples.whyLines[0].detail}
+                    <ClickableText text={wordPrinciples.whyLines[0].detail} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
                   </div>
                 </div>
               )}
@@ -875,9 +896,19 @@ function ListStudySession({
 
             <div className="card-surface p-6 text-center space-y-4">
               <div className="text-[11.5px] text-[var(--ink-faint)]">2 秒内想出中文意思（不考拼写，专攻再认速度）</div>
-              <div className="font-serif-en text-[36px] font-semibold text-[var(--ink)]">
+              <button
+                type="button"
+                onClick={() =>
+                  speakText(quizQueue[0].word, {
+                    rate: settings.speechRate,
+                    accent: settings.accent,
+                    voiceURI: settings.voiceURI,
+                  })
+                }
+                className="font-serif-en text-[36px] font-semibold text-[var(--ink)] active:text-[var(--accent)]"
+              >
                 {quizQueue[0].word}
-              </div>
+              </button>
               <div className="flex items-center justify-center gap-2">
                 <span className="text-[13.5px] text-[var(--warm)]">{quizQueue[0].ipa}</span>
                 <button
@@ -1035,7 +1066,19 @@ function ListReviewSession({
             </div>
 
             <div className="card-surface p-6 text-center space-y-4">
-              <div className="font-serif-en text-[36px] font-semibold text-[var(--ink)]">{cur.word}</div>
+              <button
+                type="button"
+                onClick={() =>
+                  speakText(cur.word, {
+                    rate: settings.speechRate,
+                    accent: settings.accent,
+                    voiceURI: settings.voiceURI,
+                  })
+                }
+                className="font-serif-en text-[36px] font-semibold text-[var(--ink)] active:text-[var(--accent)]"
+              >
+                {cur.word}
+              </button>
               <div className="flex items-center justify-center gap-2">
                 <span className="text-[13.5px] text-[var(--warm)]">{cur.ipa}</span>
                 <button

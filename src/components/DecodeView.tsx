@@ -9,6 +9,7 @@ import { explainWordOrthography } from '../utils/vocabEngine'
 import { playGentleChime, speakText } from '../utils/audio'
 import { SoundBoxesRow, SoundBoxSpellDrill } from './SoundBoxesRow'
 import { WordDeepTutorModal } from './DeepTutorWorkshop'
+import { ClickableText } from './ClickableText'
 
 interface DecodeViewProps {
   progress: UserProgress
@@ -159,7 +160,20 @@ export function DecodeView({
             {/* Word + IPA + Meaning */}
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-serif-en text-[32px] font-semibold leading-none text-[var(--ink)]">
+                <h2
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
+                    speakText(decoded.word, { rate: settings.speechRate, accent: settings.accent, voiceURI: settings.voiceURI })
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      speakText(decoded.word, { rate: settings.speechRate, accent: settings.accent, voiceURI: settings.voiceURI })
+                    }
+                  }}
+                  className="font-serif-en text-[32px] font-semibold leading-none text-[var(--ink)] cursor-pointer active:text-[var(--accent)]"
+                >
                   {decoded.word}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
@@ -237,7 +251,9 @@ export function DecodeView({
                   {whyPrinciples.map((p, idx) => (
                     <div key={idx} className="soft-surface px-3.5 py-2.5 space-y-0.5">
                       <div className="text-[12.5px] font-semibold text-[var(--ink)]">{p.title}</div>
-                      <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{p.detail}</p>
+                      <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
+                        <ClickableText text={p.detail} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -304,7 +320,8 @@ export function DecodeView({
                 <span className="text-[11px] text-[var(--ink-faint)]">懂 1 根通全族</span>
               </div>
               <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
-                <strong className="text-[var(--ink)]">{constellation.coreImage}</strong> — {constellation.whyUnifies}
+                <strong className="text-[var(--ink)]">{constellation.coreImage}</strong> —{' '}
+                <ClickableText text={constellation.whyUnifies} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
               </p>
               <div className="flex flex-wrap gap-2">
                 {constellation.coreMembers.map((m) => (

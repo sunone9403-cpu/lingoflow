@@ -386,7 +386,7 @@ export function detectPhonicsRules(raw: string): PhonicsRuleHit[] {
   }
 
   // Consonant digraphs
-  if (/sh/.test(w)) push({ tag: '双辅音 sh', match: 'sh', sound: '/ʃ/', tip: '嘴唇微翘轻吹气，类似轻轻嘘声 /ʃ/', kind: 'consonant' })
+  if (/sh/.test(w)) push({ tag: '双辅音 sh', match: 'sh', sound: '/ʃ/', tip: '双唇微拢送气发清擦音 /ʃ/', kind: 'consonant' })
   if (/ch/.test(w)) push({ tag: '双辅音 ch', match: 'ch', sound: '/tʃ/（希腊词 /k/）', tip: '通常读 /tʃ/（chair）；希腊词源如 architecture/school 读 /k/', kind: 'consonant' })
   if (/th/.test(w)) push({ tag: '咬舌音 th', match: 'th', sound: '/θ/ 或 /ð/', tip: '舌尖轻贴上下齿之间吹气：清音 /θ/（think）或声带震动 /ð/（this）', kind: 'consonant' })
   if (/ph/.test(w)) push({ tag: '希腊组合 ph', match: 'ph', sound: '/f/', tip: '固定读 /f/（如 phone, photo, philosophy）', kind: 'consonant' })

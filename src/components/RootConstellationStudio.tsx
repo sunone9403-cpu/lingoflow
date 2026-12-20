@@ -16,6 +16,7 @@ import {
 } from '../data/unifiedSystem'
 import type { UserSettings, VocabItem } from '../types'
 import { playGentleChime, speakText } from '../utils/audio'
+import { ClickableText } from './ClickableText'
 
 interface RootConstellationStudioProps {
   vocab10k: VocabItem[]
@@ -262,10 +263,12 @@ function ConstellationDetail({
           </div>
           <div className="text-[14.5px] font-semibold text-[var(--ink)]">{constellation.coreImage}</div>
           {constellation.oldEnglishKin && (
-            <div className="text-[12px] font-medium text-[var(--warm)]">{constellation.oldEnglishKin}</div>
+            <div className="text-[12px] font-medium text-[var(--warm)]">
+              <ClickableText text={constellation.oldEnglishKin} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+            </div>
           )}
           <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed pt-0.5">
-            {constellation.whyUnifies}
+            <ClickableText text={constellation.whyUnifies} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
           </p>
         </div>
 
@@ -360,8 +363,12 @@ function ConstellationDetail({
                 <Volume2 className="w-4 h-4" />
               </button>
             </div>
-            <div className="text-[12.5px] text-[var(--warm)] font-medium">{activeMember.formula}</div>
-            <div className="text-[12.5px] text-[var(--ink-muted)]">{activeMember.deducePrompt}</div>
+            <div className="text-[12.5px] text-[var(--warm)] font-medium">
+              <ClickableText text={activeMember.formula} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+            </div>
+            <div className="text-[12.5px] text-[var(--ink-muted)]">
+              <ClickableText text={activeMember.deducePrompt} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
+            </div>
           </div>
         )}
 
@@ -409,11 +416,22 @@ function ConstellationDetail({
               </div>
 
               <div className="text-center space-y-1.5 py-1">
-                <div className="font-serif-en text-[28px] font-semibold text-[var(--ink)]">
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakText(deduceTarget.word, {
+                      rate: settings.speechRate,
+                      accent: settings.accent,
+                      voiceURI: settings.voiceURI,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 font-serif-en text-[28px] font-semibold text-[var(--ink)] active:text-[var(--accent)]"
+                >
                   {deduceTarget.word}
-                </div>
+                  <Volume2 className="w-4 h-4 text-[var(--accent)]" />
+                </button>
                 <div className="text-[12.5px] text-[var(--ink-muted)]">
-                  构词线索：{deduceTarget.deducePrompt}
+                  构词线索：<ClickableText text={deduceTarget.deducePrompt} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
                 </div>
               </div>
 

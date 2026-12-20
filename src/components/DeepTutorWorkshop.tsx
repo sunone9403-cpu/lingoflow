@@ -14,6 +14,7 @@ import type { LessonTutorPack, SoundBox, TutorBranch, UserSettings } from '../ty
 import { buildPlainWordWalkthrough } from '../data/deepTutorBank'
 import { InteractiveConceptLab } from './InteractiveConceptLabs'
 import { SoundBoxesRow, SoundBoxSpellDrill } from './SoundBoxesRow'
+import { ClickableText } from './ClickableText'
 import { playGentleChime, speakText, stopSpeaking } from '../utils/audio'
 
 // ============================================================
@@ -169,19 +170,36 @@ export function LessonTutorWorkshop({
         {tab === 'explain' && (
           <div className="space-y-3.5">
             <div className="card-surface p-4 border-l-4 border-l-[var(--warm)] space-y-1.5">
-              <div className="text-[11px] font-semibold text-[var(--warm)]">抛开术语 · 大白话生活类比</div>
-              <p className="text-[13.5px] text-[var(--ink)] leading-relaxed">{activeBranch.plainAnalogy}</p>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-[var(--warm)]">抛开术语 · 大白话生活类比</span>
+                <span className="text-[10.5px] text-[var(--ink-faint)]">点英文词即朗读</span>
+              </div>
+              <p className="text-[13.5px] text-[var(--ink)] leading-relaxed">
+                <ClickableText
+                  text={activeBranch.plainAnalogy}
+                  accent={settings.accent}
+                  voiceURI={settings.voiceURI}
+                  rate={settings.speechRate}
+                />
+              </p>
             </div>
 
             <div className="card-surface p-4 space-y-3">
-              <div className="text-[12px] font-semibold text-[var(--accent)]">一步步剥开因果（慢读，不着急）</div>
+              <div className="text-[12px] font-semibold text-[var(--accent)]">一步步剥开因果（慢读，不会念的词直接点它）</div>
               <div className="space-y-2.5">
                 {activeBranch.stepByStep.map((line, i) => (
                   <div key={i} className="flex items-start gap-2.5 text-[13px] text-[var(--ink)] leading-relaxed">
                     <span className="w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
                       {i + 1}
                     </span>
-                    <span className="flex-1 whitespace-pre-line">{line}</span>
+                    <span className="flex-1 whitespace-pre-line">
+                      <ClickableText
+                        text={line}
+                        accent={settings.accent}
+                        voiceURI={settings.voiceURI}
+                        rate={settings.speechRate}
+                      />
+                    </span>
                   </div>
                 ))}
               </div>
@@ -202,7 +220,12 @@ export function LessonTutorWorkshop({
                     <div className="soft-surface p-3.5 space-y-1">
                       <div className="text-[11px] font-semibold text-[var(--warm)]">补充具体实例</div>
                       <p className="text-[12.5px] text-[var(--ink)] leading-relaxed whitespace-pre-line">
-                        {activeBranch.extraExample}
+                        <ClickableText
+                          text={activeBranch.extraExample}
+                          accent={settings.accent}
+                          voiceURI={settings.voiceURI}
+                          rate={settings.speechRate}
+                        />
                       </p>
                     </div>
                   )}
@@ -329,7 +352,12 @@ export function LessonTutorWorkshop({
                   </div>
 
                   <div className="text-[15px] font-medium text-[var(--ink)] leading-relaxed">
-                    {currentDrill.prompt}
+                    <ClickableText
+                      text={currentDrill.prompt}
+                      accent={settings.accent}
+                      voiceURI={settings.voiceURI}
+                      rate={settings.speechRate}
+                    />
                   </div>
 
                   <div className="space-y-2.5">
@@ -359,11 +387,21 @@ export function LessonTutorWorkshop({
                           }`}
                         >
                           <div className="text-[13.5px] font-medium text-[var(--ink)] leading-relaxed">
-                            {opt.text}
+                            <ClickableText
+                              text={opt.text}
+                              accent={settings.accent}
+                              voiceURI={settings.voiceURI}
+                              rate={settings.speechRate}
+                            />
                           </div>
                           {sel && (
                             <p className="mt-2 pt-2 border-t border-[var(--border)] text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
-                              {opt.explain}
+                              <ClickableText
+                                text={opt.explain}
+                                accent={settings.accent}
+                                voiceURI={settings.voiceURI}
+                                rate={settings.speechRate}
+                              />
                             </p>
                           )}
                         </button>
@@ -463,10 +501,10 @@ export function WordDeepTutorModal({
 
         {/* Plain 3-step walkthrough */}
         <div className="card-surface p-4 space-y-2.5">
-          <div className="text-[12px] font-semibold text-[var(--accent)]">一步步白话讲透这个词</div>
+          <div className="text-[12px] font-semibold text-[var(--accent)]">一步步白话讲透这个词（点英文即读）</div>
           {steps.map((s, i) => (
             <p key={i} className="text-[13px] text-[var(--ink)] leading-relaxed">
-              {s}
+              <ClickableText text={s} accent={settings.accent} voiceURI={settings.voiceURI} rate={settings.speechRate} />
             </p>
           ))}
         </div>
