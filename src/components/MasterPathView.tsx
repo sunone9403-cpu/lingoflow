@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Check, ChevronDown, Clock, Compass, Network, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Clock, Compass, HelpCircle, Network, RotateCcw, Sparkles } from 'lucide-react'
 import type { MasterLesson, UserProgress } from '../types'
 import { MASTER_LESSONS, MASTER_STAGES } from '../data/masterCurriculum'
 import { ROOT_CONSTELLATIONS } from '../data/unifiedSystem'
@@ -10,6 +10,7 @@ import { SceneArt } from './SceneArt'
 interface MasterPathViewProps {
   progress: UserProgress
   onOpenLesson: (lesson: MasterLesson, resetToStart?: boolean) => void
+  onOpenTutorForLesson: (lessonId: string) => void
   onJumpToVocab: (mode?: 'constellations' | 'lists') => void
   onOpenGrandTheory: () => void
 }
@@ -17,6 +18,7 @@ interface MasterPathViewProps {
 export function MasterPathView({
   progress,
   onOpenLesson,
+  onOpenTutorForLesson,
   onJumpToVocab,
   onOpenGrandTheory,
 }: MasterPathViewProps) {
@@ -25,6 +27,7 @@ export function MasterPathView({
   const dayNum = daysSinceStart(progress.planStartDate)
   const completedSet = new Set(progress.completedLessons)
   const dueLists = getDueReviewLists(progress.vocab)
+  const unresolvedConfusions = Object.values(progress.confusedRecords).filter((c) => !c.resolved)
 
   // Resume exact paused lesson first; otherwise recommend next incomplete lesson in strict prerequisite order
   const pausedLesson = progress.lastActiveLessonId
@@ -97,9 +100,9 @@ export function MasterPathView({
           >
             <div className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--warm)]">
               <Sparkles className="w-3.5 h-3.5" />
-              四大总纲图谱
+              总纲与动手实验
             </div>
-            <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">一通百通 · 格林血缘</div>
+            <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">四大总律 · 7大交互实验</div>
           </button>
 
           <button
@@ -134,6 +137,29 @@ export function MasterPathView({
           <ArrowRight className="w-4 h-4 text-[var(--accent)] shrink-0" />
         </button>
       </section>
+
+      {/* Unresolved Confusion Points Review Box (Never forgets what confused you!) */}
+      {unresolvedConfusions.length > 0 && (
+        <section className="card-surface p-4 border-l-4 border-l-[var(--warm)] space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--warm)]">
+            <HelpCircle className="w-4 h-4" />
+            你标记过「没懂」的卡点（{unresolvedConfusions.length} 项待攻克）
+          </div>
+          <div className="space-y-1.5">
+            {unresolvedConfusions.slice(0, 4).map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => c.lessonId && onOpenTutorForLesson(c.lessonId)}
+                className="w-full px-3 py-2 rounded-xl bg-[var(--warm-soft)]/55 flex items-center justify-between text-left text-[12.5px] text-[var(--ink)]"
+              >
+                <span className="truncate pr-2">{c.title}</span>
+                <span className="text-[11.5px] text-[var(--warm)] font-medium shrink-0">去深讲 →</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Hero Card: Exact Resume or Next Prerequisite Lesson */}
       <section className="card-surface overflow-hidden">

@@ -32,19 +32,30 @@ describe('LingoFlow 4.0 Unified Grand Theory, Constellations, Resume & Aesthetic
     )
   })
 
-  it('opens Four-Axiom Grand Theory and auto-saves/resumes Lesson 0 exact step across reload', () => {
+  it('opens Grand Theory & Interactive Labs, tracks confusion via Deep Tutor Workshop, and resumes Lesson 0', () => {
     const { unmount } = render(<App />)
 
-    // Open Grand Theory modal (四大总纲图谱)
-    fireEvent.click(screen.getByRole('button', { name: /四大总纲图谱/ }))
+    // Open Grand Theory & Interactive Visual Labs
+    fireEvent.click(screen.getByRole('button', { name: /总纲与动手实验/ }))
     expect(screen.getByText('英语一通百通 · 底层总纲')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '动手实验' }))
+    expect(screen.getByText(/推开「哑音 e」门把手/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '句子电路' }))
+    expect(screen.getByText(/英语「唯一电源」电路板/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '格林血缘' }))
     expect(screen.getAllByText(/格林定律/).length).toBeGreaterThanOrEqual(4)
     fireEvent.click(screen.getByRole('button', { name: '关闭总纲' }))
 
-    // Enter Lesson 0 -> advance to Step 2 -> exit -> reload -> resume directly at Step 2
+    // Enter Lesson 0 -> open "没懂" Deep Tutor Workshop -> verify confusion tracked on Home!
     fireEvent.click(screen.getByRole('button', { name: /进入第 0 课/ }))
     expect(screen.getByText(/英语不是十万条零碎规则/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /这里没太懂/ }))
+    expect(screen.getByText(/抛开术语 · 大白话生活类比/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /2 动手实验/ }))
+    expect(screen.getByText(/口腔与声带开关/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '返回原课' }))
+
+    // Advance to Step 2 -> exit -> reload -> verify both unresolved confusion card & exact resume!
     fireEvent.click(screen.getByRole('button', { name: /看透原理了，验证一下/ }))
     expect(screen.getByText(/用刚才的 4 条总律/)).toBeTruthy()
 
@@ -52,6 +63,7 @@ describe('LingoFlow 4.0 Unified Grand Theory, Constellations, Resume & Aesthetic
     unmount()
 
     render(<App />)
+    expect(screen.getByText(/你标记过「没懂」的卡点/)).toBeTruthy()
     const resumeBtn = screen.getByRole('button', { name: /继续上次进度（第 2\/2 节）/ })
     fireEvent.click(resumeBtn)
     expect(screen.getByText(/用刚才的 4 条总律/)).toBeTruthy()
@@ -92,6 +104,9 @@ describe('LingoFlow 4.0 Unified Grand Theory, Constellations, Resume & Aesthetic
     fireEvent.click(screen.getByRole('button', { name: '解词' }))
     expect(screen.getByText(/底层原理：为什么要这样拆、这样读、是这个意思？/)).toBeTruthy()
     expect(screen.getByText(/词源血缘星系：vid \/ vis/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /还是没太懂为什么这样拆/ }))
+    expect(screen.getByText(/一步步白话讲透这个词/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '关闭单字深讲' }))
 
     fireEvent.click(screen.getByRole('button', { name: '读写' }))
     fireEvent.click(screen.getByRole('button', { name: '文学精读与美学' }))

@@ -25,6 +25,7 @@ import { analyzeWriting } from '../writingAnalyzer'
 import { RICH_LEXICON_MAP } from '../../data/lexiconIndex'
 import { MASTER_LESSONS } from '../../data/masterCurriculum'
 import { LITERARY_WORKS } from '../../data/literaryTexts'
+import { LESSON_TUTOR_PACKS, buildPlainWordWalkthrough } from '../../data/deepTutorBank'
 import {
   FOUR_GRAND_AXIOMS,
   GRIMM_BRIDGES,
@@ -175,5 +176,29 @@ describe('Strict Prerequisite Curriculum, Unified Grand System & Literary Aesthe
 
     const spir = findConstellationForWord('inspire')
     expect(spir?.id).toBe('c-spir')
+  })
+
+  it('ships complete Deep Tutor Packs with plain analogies and drills for ALL 16 lessons', () => {
+    for (const lesson of MASTER_LESSONS) {
+      const pack = LESSON_TUTOR_PACKS[lesson.id]
+      expect(pack, `Missing Deep Tutor Pack for ${lesson.id}`).toBeTruthy()
+      expect(pack.branches.length).toBeGreaterThanOrEqual(1)
+      for (const b of pack.branches) {
+        expect(b.plainAnalogy.length).toBeGreaterThan(10)
+        expect(b.stepByStep.length).toBeGreaterThanOrEqual(3)
+        expect(b.miniDrill.length).toBeGreaterThanOrEqual(1)
+      }
+    }
+    const steps = buildPlainWordWalkthrough(
+      'light',
+      ['light'],
+      [
+        { grapheme: 'l', ipa: '/l/', hint: '/l/', kind: 'consonant' },
+        { grapheme: 'igh', ipa: '/aɪ/', hint: 'gh 静音拉长 i', kind: 'digraph' },
+        { grapheme: 't', ipa: '/t/', hint: '/t/', kind: 'consonant' },
+      ],
+      '光'
+    )
+    expect(steps.length).toBe(3)
   })
 })

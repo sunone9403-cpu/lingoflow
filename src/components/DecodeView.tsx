@@ -8,6 +8,7 @@ import { alignOrthographicBoxes, findOrthographicFamily } from '../utils/orthogr
 import { explainWordOrthography } from '../utils/vocabEngine'
 import { playGentleChime, speakText } from '../utils/audio'
 import { SoundBoxesRow, SoundBoxSpellDrill } from './SoundBoxesRow'
+import { WordDeepTutorModal } from './DeepTutorWorkshop'
 
 interface DecodeViewProps {
   progress: UserProgress
@@ -31,6 +32,7 @@ export function DecodeView({
   const [query, setQuery] = useState('evidence')
   const [activeWord, setActiveWord] = useState('evidence')
   const [drillOpen, setDrillOpen] = useState(false)
+  const [deepWordOpen, setDeepWordOpen] = useState(false)
 
   const { settings } = progress
 
@@ -239,7 +241,27 @@ export function DecodeView({
                     </div>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setDeepWordOpen(true)}
+                  className="w-full py-2.5 rounded-xl border border-[var(--warm)]/45 bg-[var(--warm-soft)]/55 text-[12.5px] font-medium text-[var(--warm)]"
+                >
+                  还是没太懂为什么这样拆？点此逐格白话拆解 + 拼写特训 →
+                </button>
               </div>
+            )}
+
+            {deepWordOpen && (
+              <WordDeepTutorModal
+                word={decoded.word}
+                ipa={decoded.ipa}
+                zh={zhMeaning}
+                syllables={decoded.syllables}
+                boxes={boxes}
+                rootHint={decoded.lexicon?.rootNote || vocabMeta?.rootHint}
+                settings={settings}
+                onClose={() => setDeepWordOpen(false)}
+              />
             )}
 
             {/* Optional 30s spelling drill */}

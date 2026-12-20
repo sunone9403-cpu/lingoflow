@@ -63,6 +63,7 @@ export function createDefaultProgress(): UserProgress {
     planStartDate: today,
     completedLessons: [],
     masteredConstellations: [],
+    confusedRecords: {},
     lessonCheckpoints: {},
     lastActiveLessonId: null,
     vocab: createDefaultVocabState(),
@@ -124,6 +125,10 @@ function normalizeProgress(raw: Partial<UserProgress> & Record<string, unknown>)
     masteredConstellations: Array.isArray(raw.masteredConstellations)
       ? (raw.masteredConstellations as string[])
       : [],
+    confusedRecords:
+      raw.confusedRecords && typeof raw.confusedRecords === 'object'
+        ? (raw.confusedRecords as UserProgress['confusedRecords'])
+        : {},
     lessonCheckpoints:
       raw.lessonCheckpoints && typeof raw.lessonCheckpoints === 'object'
         ? (raw.lessonCheckpoints as UserProgress['lessonCheckpoints'])

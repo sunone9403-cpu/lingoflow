@@ -7,6 +7,17 @@ import {
 } from '../data/unifiedSystem'
 import type { UserSettings } from '../types'
 import { speakText } from '../utils/audio'
+import { InteractiveConceptLab, type ConceptLabId } from './InteractiveConceptLabs'
+
+const ALL_LABS: { id: ConceptLabId; name: string }[] = [
+  { id: 'voicing-mouth', name: '口腔清浊' },
+  { id: 'magic-e-door', name: '哑音e推门' },
+  { id: 'soundbox-history', name: 'gh历史与保安' },
+  { id: 'syllable-scissors', name: '长词切刀' },
+  { id: 'sentence-circuit', name: '句子电路' },
+  { id: 'tense-distance', name: '时态坐标' },
+  { id: 'sentence-onion', name: '长句剥洋葱' },
+]
 
 interface GrandTheoryModalProps {
   open: boolean
@@ -15,8 +26,9 @@ interface GrandTheoryModalProps {
 }
 
 export function GrandTheoryModal({ open, settings, onClose }: GrandTheoryModalProps) {
-  const [section, setSection] = useState<'axioms' | 'prefixes' | 'grimm'>('axioms')
+  const [section, setSection] = useState<'axioms' | 'labs' | 'prefixes' | 'grimm'>('axioms')
   const [activeAxiomId, setActiveAxiomId] = useState(FOUR_GRAND_AXIOMS[0].id)
+  const [activeLabId, setActiveLabId] = useState<ConceptLabId>('magic-e-door')
 
   if (!open) return null
 
@@ -41,18 +53,19 @@ export function GrandTheoryModal({ open, settings, onClose }: GrandTheoryModalPr
           </button>
         </header>
 
-        {/* 3 Clean Pillars */}
-        <div className="p-1 rounded-2xl bg-[var(--bg-subtle)] grid grid-cols-3 gap-1">
+        {/* 4 Clean Pillars including Interactive Labs */}
+        <div className="p-1 rounded-2xl bg-[var(--bg-subtle)] grid grid-cols-4 gap-1">
           {[
             { id: 'axioms' as const, label: '四大总律' },
-            { id: 'prefixes' as const, label: '12 方向前缀' },
+            { id: 'labs' as const, label: '动手实验' },
+            { id: 'prefixes' as const, label: '12 前缀' },
             { id: 'grimm' as const, label: '格林血缘' },
           ].map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setSection(t.id)}
-              className={`h-9 rounded-xl text-[13px] font-medium transition-all ${
+              className={`h-9 rounded-xl text-[12px] font-medium transition-all ${
                 section === t.id
                   ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm'
                   : 'text-[var(--ink-muted)]'
@@ -62,6 +75,32 @@ export function GrandTheoryModal({ open, settings, onClose }: GrandTheoryModalPr
             </button>
           ))}
         </div>
+
+        {/* SECTION LABS: 7 Hands-on Visual Concept Simulators */}
+        {section === 'labs' && (
+          <div className="space-y-3.5">
+            <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
+              光看文字不理解？选一个原理，亲手拨开关、推门、下刀切音节、接电路、剥长句，做一遍立刻彻底通透：
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {ALL_LABS.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setActiveLabId(l.id)}
+                  className={`px-3 py-1.5 rounded-full text-[12px] font-medium ${
+                    activeLabId === l.id
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                      : 'bg-[var(--card)] border border-[var(--border)] text-[var(--ink-muted)]'
+                  }`}
+                >
+                  {l.name}
+                </button>
+              ))}
+            </div>
+            <InteractiveConceptLab key={activeLabId} labId={activeLabId} settings={settings} />
+          </div>
+        )}
 
         {/* SECTION 1: Four Grand Axioms */}
         {section === 'axioms' && (

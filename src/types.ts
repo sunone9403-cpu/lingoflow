@@ -249,6 +249,43 @@ export interface MasterLesson {
   steps: MasterStep[]
 }
 
+export interface TutorAudioContrast {
+  label: string
+  speak: string
+  tip: string
+}
+
+export interface TutorMiniDrill {
+  prompt: string
+  speak?: string
+  options: { text: string; explain: string; correct: boolean }[]
+}
+
+export interface TutorBranch {
+  id: string
+  symptom: string            // 学习者真实困惑，例如："还是分不清字母名和字母音"
+  plainAnalogy: string       // 零术语大白话生活类比
+  extraExample?: string      // 点击「再换个例子讲透」时展开的补充实例！
+  labId?: 'voicing-mouth' | 'magic-e-door' | 'soundbox-history' | 'syllable-scissors' | 'sentence-circuit' | 'tense-distance' | 'sentence-onion'
+  stepByStep: string[]       // 3-4步剥洋葱因果链
+  audioContrasts?: TutorAudioContrast[]
+  miniDrill: TutorMiniDrill[]
+}
+
+export interface LessonTutorPack {
+  lessonId: string
+  introPrompt: string
+  branches: TutorBranch[]
+}
+
+export interface ConfusedRecord {
+  id: string                 // branch.id or word key
+  lessonId?: string
+  title: string
+  resolved: boolean
+  updatedAt: number
+}
+
 export interface LessonCheckpoint {
   stepIdx: number
   updatedAt: number
@@ -328,6 +365,7 @@ export interface UserProgress {
   planStartDate: string                         // YYYY-MM-DD (computes Day 1..180!)
   completedLessons: string[]
   masteredConstellations: string[]              // Saved Root Constellations mastered via deduction!
+  confusedRecords: Record<string, ConfusedRecord> // Tracks unresolved & mastered confusion points!
   lessonCheckpoints: Record<string, LessonCheckpoint> // Auto-saves exact step inside EVERY lesson!
   lastActiveLessonId: string | null
   vocab: VocabEngineState                       // Full 10,000-word Yang Peng 17-day rolling state!

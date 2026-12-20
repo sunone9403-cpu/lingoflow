@@ -194,8 +194,9 @@ function ConstellationDetail({
 }) {
   const [selectedNodeIdx, setSelectedNodeIdx] = useState(0)
   const [deduceMode, setDeduceMode] = useState(false)
-  const [deduceIdx, setDeduceIdx] = useState(0)
+  const [deduceQueue, setDeduceQueue] = useState<number[]>([])
   const [deduceRevealed, setDeduceRevealed] = useState(false)
+  const [deduceDeepExplain, setDeduceDeepExplain] = useState(false)
   const [addedToSrs, setAddedToSrs] = useState(false)
 
   const corpusSiblings = useMemo(
@@ -205,7 +206,8 @@ function ConstellationDetail({
 
   const members = constellation.coreMembers
   const activeMember = members[selectedNodeIdx] ?? members[0]
-  const deduceTarget = members[deduceIdx]
+  const currentDeduceIdx = deduceQueue[0]
+  const deduceTarget = currentDeduceIdx !== undefined ? members[currentDeduceIdx] : undefined
 
   const handleSelectNode = (idx: number) => {
     setSelectedNodeIdx(idx)
@@ -370,8 +372,9 @@ function ConstellationDetail({
               type="button"
               onClick={() => {
                 setDeduceMode(true)
-                setDeduceIdx(0)
+                setDeduceQueue(members.map((_, i) => i))
                 setDeduceRevealed(false)
+                setDeduceDeepExplain(false)
               }}
               className="h-11 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform"
             >
@@ -394,7 +397,7 @@ function ConstellationDetail({
             <div className="p-4 rounded-2xl border border-[var(--warm)]/40 bg-[var(--warm-soft)]/35 space-y-3">
               <div className="flex items-center justify-between text-[12px]">
                 <span className="font-semibold text-[var(--warm)]">
-                  举一反三推词 {deduceIdx + 1} / {members.length}
+                  举一反三推词 · 剩余 {deduceQueue.length} 词
                 </span>
                 <button
                   type="button"
@@ -415,9 +418,22 @@ function ConstellationDetail({
               </div>
 
               {deduceRevealed ? (
-                <div className="soft-surface p-3 text-center space-y-1">
-                  <div className="text-[16px] font-semibold text-[var(--accent)]">{deduceTarget.zh}</div>
-                  <div className="text-[12px] text-[var(--ink-muted)]">{deduceTarget.formula}</div>
+                <div className="soft-surface p-3.5 text-left space-y-1.5">
+                  <div className="text-center text-[16px] font-semibold text-[var(--accent)]">{deduceTarget.zh}</div>
+                  <div className="text-center text-[12px] text-[var(--warm)] font-medium">{deduceTarget.formula}</div>
+                  {deduceDeepExplain && (
+                    <div className="mt-2 pt-2 border-t border-[var(--border)] text-[12.5px] text-[var(--ink)] leading-relaxed space-y-1">
+                      <div>
+                        <strong>第一步（找母根画面）：</strong>
+                        核心是 <span className="font-serif-en font-semibold">{constellation.root}</span>（{constellation.coreImage}）。
+                      </div>
+                      <div>
+                        <strong>第二步（套方向前缀）：</strong>
+                        {deduceTarget.deducePrompt} → 把动作方向和画面一碰，自然引申出「{deduceTarget.zh}」。
+                      </div>
+                      <div className="text-[var(--warm)]">这个词已自动排到本轮末尾，待会儿再推一遍帮你彻底锁死！</div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <button
@@ -432,29 +448,49 @@ function ConstellationDetail({
                   }}
                   className="w-full h-10 rounded-xl bg-[var(--card)] border border-[var(--border-strong)] text-[13px] font-medium text-[var(--ink)]"
                 >
-                  心里推导出意思了，核对答案
+                  心里推导出意思了（或没想出来），点此核对
                 </button>
               )}
 
               {deduceRevealed && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    playGentleChime('ok', settings.chimeEnabled)
-                    if (deduceIdx + 1 < members.length) {
-                      setDeduceIdx((i) => i + 1)
-                      setDeduceRevealed(false)
-                    } else {
-                      playGentleChime('complete', settings.chimeEnabled)
-                      onMastered()
-                      setDeduceMode(false)
-                    }
-                  }}
-                  className="w-full h-11 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-[14px] font-medium flex items-center justify-center gap-1.5"
-                >
-                  {deduceIdx + 1 < members.length ? '透彻了，推下一个' : '整组星系全部贯通！'}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!deduceDeepExplain) {
+                        setDeduceDeepExplain(true)
+                      } else {
+                        // Put at back of queue to re-practice later
+                        setDeduceQueue([...deduceQueue.slice(1), currentDeduceIdx])
+                        setDeduceRevealed(false)
+                        setDeduceDeepExplain(false)
+                      }
+                    }}
+                    className="h-11 rounded-xl border border-[var(--warm)]/45 bg-[var(--card)] text-[var(--warm)] text-[13px] font-medium"
+                  >
+                    {deduceDeepExplain ? '放回末尾稍后重推' : '没懂怎么推的 · 拆细讲'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playGentleChime('ok', settings.chimeEnabled)
+                      const rest = deduceQueue.slice(1)
+                      if (rest.length > 0) {
+                        setDeduceQueue(rest)
+                        setDeduceRevealed(false)
+                        setDeduceDeepExplain(false)
+                      } else {
+                        playGentleChime('complete', settings.chimeEnabled)
+                        onMastered()
+                        setDeduceMode(false)
+                      }
+                    }}
+                    className="h-11 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-[13.5px] font-medium flex items-center justify-center gap-1"
+                  >
+                    {deduceQueue.length > 1 ? '懂了，下一个' : '全部贯通！'}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               )}
             </div>
           )

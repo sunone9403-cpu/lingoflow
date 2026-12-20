@@ -29,6 +29,9 @@ import { DecodeView } from './components/DecodeView'
 import { StudioAndLitView } from './components/StudioAndLitView'
 import { SettingsModal } from './components/SettingsModal'
 import { GrandTheoryModal } from './components/GrandTheoryModal'
+import { LessonTutorWorkshop } from './components/DeepTutorWorkshop'
+import { LESSON_TUTOR_PACKS } from './data/deepTutorBank'
+import { MASTER_LESSONS } from './data/masterCurriculum'
 
 type TabId = 'path' | 'vocab' | 'decode' | 'studio'
 
@@ -37,6 +40,7 @@ export function App() {
   const [tab, setTab] = useState<TabId>('path')
   const [vocabModeHint, setVocabModeHint] = useState<'constellations' | 'lists'>('constellations')
   const [activeLesson, setActiveLesson] = useState<{ lesson: MasterLesson; startStep: number } | null>(null)
+  const [directTutorLessonId, setDirectTutorLessonId] = useState<string | null>(null)
   const [grandTheoryOpen, setGrandTheoryOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
@@ -228,6 +232,25 @@ export function App() {
     [commitProgress]
   )
 
+  const handleRecordConfusion = useCallback(
+    (branchId: string, lessonId: string, title: string, resolved: boolean) => {
+      commitProgress((prev) => ({
+        ...prev,
+        confusedRecords: {
+          ...prev.confusedRecords,
+          [branchId]: {
+            id: branchId,
+            lessonId,
+            title,
+            resolved,
+            updatedAt: Date.now(),
+          },
+        },
+      }))
+    },
+    [commitProgress]
+  )
+
   const handleUpdateDraft = useCallback(
     (draft: EditorDraft) => {
       commitProgress((prev) => ({ ...prev, editorDraft: draft }))
@@ -296,6 +319,7 @@ export function App() {
           settings={progress.settings}
           cmuMap={cmuMap}
           onSaveCheckpoint={handleSaveCheckpoint}
+          onRecordConfusion={handleRecordConfusion}
           onComplete={handleCompleteLesson}
           onClose={() => setActiveLesson(null)}
           onSaveWork={(w) => handleSaveWork(w)}
@@ -311,7 +335,7 @@ export function App() {
         <div className="max-w-md mx-auto px-5 h-12 flex items-center justify-between">
           <div className="flex items-baseline gap-2">
             <span className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">语脉</span>
-            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow 4.0</span>
+            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow 5.0</span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -354,6 +378,7 @@ export function App() {
           <MasterPathView
             progress={progress}
             onOpenLesson={handleOpenLesson}
+            onOpenTutorForLesson={(lid) => setDirectTutorLessonId(lid)}
             onOpenGrandTheory={() => setGrandTheoryOpen(true)}
             onJumpToVocab={(m = 'lists') => {
               setVocabModeHint(m)
@@ -440,6 +465,21 @@ export function App() {
           })}
         </div>
       </nav>
+
+      {/* Direct Deep Tutor Workshop launched from Home unresolved confusion card */}
+      {directTutorLessonId && LESSON_TUTOR_PACKS[directTutorLessonId] && (
+        <LessonTutorWorkshop
+          pack={LESSON_TUTOR_PACKS[directTutorLessonId]}
+          lessonTitle={
+            MASTER_LESSONS.find((l) => l.id === directTutorLessonId)?.title ?? '卡点深度辅导'
+          }
+          settings={progress.settings}
+          onRecordConfusion={(branchId, title, resolved) =>
+            handleRecordConfusion(branchId, directTutorLessonId, title, resolved)
+          }
+          onClose={() => setDirectTutorLessonId(null)}
+        />
+      )}
 
       {/* Unified Four-Axiom Grand Theory Overlay */}
       <GrandTheoryModal

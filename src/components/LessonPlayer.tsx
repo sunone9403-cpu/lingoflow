@@ -9,6 +9,7 @@ import {
   EyeOff,
   BookmarkPlus,
   RotateCcw,
+  HelpCircle,
 } from 'lucide-react'
 import type {
   GuidedWriteStep,
@@ -22,11 +23,13 @@ import type {
   SyntaxBuildStep,
   UserSettings,
 } from '../types'
+import { LESSON_TUTOR_PACKS } from '../data/deepTutorBank'
 import { playGentleChime, speakText, stopSpeaking } from '../utils/audio'
 import { analyzeWriting } from '../utils/writingAnalyzer'
 import { scanPoetryLine } from '../utils/phonicsEngine'
 import { SceneArt } from './SceneArt'
 import { ShadowingRecorder } from './ShadowingRecorder'
+import { LessonTutorWorkshop } from './DeepTutorWorkshop'
 
 interface LessonPlayerProps {
   lesson: MasterLesson
@@ -34,6 +37,7 @@ interface LessonPlayerProps {
   settings: UserSettings
   cmuMap: Map<string, string> | null
   onSaveCheckpoint: (lessonId: string, stepIdx: number) => void
+  onRecordConfusion: (branchId: string, lessonId: string, title: string, resolved: boolean) => void
   onComplete: (lesson: MasterLesson) => void
   onClose: () => void
   onSaveWork: (work: Omit<NotebookWork, 'id' | 'createdAt' | 'updatedAt'>) => void
@@ -45,6 +49,7 @@ export function LessonPlayer({
   settings,
   cmuMap,
   onSaveCheckpoint,
+  onRecordConfusion,
   onComplete,
   onClose,
   onSaveWork,
@@ -52,6 +57,9 @@ export function LessonPlayer({
   const safeStart = Math.max(0, Math.min(initialStepIdx, lesson.steps.length - 1))
   const [stepIdx, setStepIdx] = useState(safeStart)
   const [finished, setFinished] = useState(false)
+  const [tutorOpen, setTutorOpen] = useState(false)
+
+  const tutorPack = LESSON_TUTOR_PACKS[lesson.id]
 
   // Persist exact checkpoint immediately whenever step changes — ZERO lost progress!
   useEffect(() => {
@@ -158,21 +166,76 @@ export function LessonPlayer({
         </div>
 
         <span className="text-[11.5px] font-medium text-[var(--ink-faint)] tabular-nums shrink-0">
-          {stepIdx + 1}/{totalSteps} · 已存档
+          {stepIdx + 1}/{totalSteps}
         </span>
+
+        {tutorPack && (
+          <button
+            type="button"
+            onClick={() => {
+              stopSpeaking()
+              setTutorOpen(true)
+              if (tutorPack.branches[0]) {
+                onRecordConfusion(tutorPack.branches[0].id, lesson.id, tutorPack.branches[0].symptom, false)
+              }
+            }}
+            className="h-9 px-3 rounded-full bg-[var(--warm-soft)] text-[var(--warm)] text-[12px] font-semibold inline-flex items-center gap-1 shrink-0 active:scale-95 transition-transform"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            没懂
+          </button>
+        )}
       </header>
 
-      <main className="flex-1 py-2 pb-8">
+      <main className="flex-1 py-2 pb-8 space-y-4">
         <StepDispatcher
           key={`${lesson.id}-${stepIdx}`}
           step={currentStep}
           settings={settings}
           cmuMap={cmuMap}
           onNext={handleNext}
+          onOpenTutor={() => {
+            stopSpeaking()
+            if (tutorPack) {
+              setTutorOpen(true)
+              if (tutorPack.branches[0]) {
+                onRecordConfusion(tutorPack.branches[0].id, lesson.id, tutorPack.branches[0].symptom, false)
+              }
+            }
+          }}
           isLast={stepIdx + 1 === totalSteps}
           onSaveWork={onSaveWork}
         />
+
+        {tutorPack && (
+          <button
+            type="button"
+            onClick={() => {
+              stopSpeaking()
+              setTutorOpen(true)
+              if (tutorPack.branches[0]) {
+                onRecordConfusion(tutorPack.branches[0].id, lesson.id, tutorPack.branches[0].symptom, false)
+              }
+            }}
+            className="w-full h-11 rounded-xl border border-[var(--warm)]/45 bg-[var(--warm-soft)]/70 text-[var(--warm)] text-[13.5px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform"
+          >
+            <HelpCircle className="w-4 h-4" />
+            这里没太懂 · 进入大白话深讲 / 动手实验 / 转向特训
+          </button>
+        )}
       </main>
+
+      {tutorOpen && tutorPack && (
+        <LessonTutorWorkshop
+          pack={tutorPack}
+          lessonTitle={`第 ${lesson.number} 课 · ${lesson.title}`}
+          settings={settings}
+          onRecordConfusion={(branchId, title, resolved) =>
+            onRecordConfusion(branchId, lesson.id, title, resolved)
+          }
+          onClose={() => setTutorOpen(false)}
+        />
+      )}
     </div>
   )
 }
@@ -182,6 +245,7 @@ function StepDispatcher({
   settings,
   cmuMap,
   onNext,
+  onOpenTutor,
   isLast,
   onSaveWork,
 }: {
@@ -189,6 +253,7 @@ function StepDispatcher({
   settings: UserSettings
   cmuMap: Map<string, string> | null
   onNext: () => void
+  onOpenTutor: () => void
   isLast: boolean
   onSaveWork: (work: Omit<NotebookWork, 'id' | 'createdAt' | 'updatedAt'>) => void
 }) {
@@ -196,7 +261,15 @@ function StepDispatcher({
     case 'principle':
       return <PrincipleStepView step={step} settings={settings} onNext={onNext} isLast={isLast} />
     case 'rule-deduce':
-      return <RuleDeduceView step={step} settings={settings} onNext={onNext} isLast={isLast} />
+      return (
+        <RuleDeduceView
+          step={step}
+          settings={settings}
+          onNext={onNext}
+          onOpenTutor={onOpenTutor}
+          isLast={isLast}
+        />
+      )
     case 'syllable-cut':
       return <SyllableCutView step={step} settings={settings} onNext={onNext} isLast={isLast} />
     case 'root-dissect':
@@ -325,11 +398,13 @@ function RuleDeduceView({
   step,
   settings,
   onNext,
+  onOpenTutor,
   isLast,
 }: {
   step: RuleDeduceStep
   settings: UserSettings
   onNext: () => void
+  onOpenTutor: () => void
   isLast: boolean
 }) {
   const [idx, setIdx] = useState(0)
@@ -394,9 +469,21 @@ function RuleDeduceView({
               >
                 <div className="text-[14px] font-medium text-[var(--ink)] leading-relaxed">{opt.text}</div>
                 {selected && (
-                  <p className="mt-2 pt-2 border-t border-[var(--border)] text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
-                    {opt.why}
-                  </p>
+                  <div className="mt-2 pt-2 border-t border-[var(--border)] space-y-2">
+                    <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{opt.why}</p>
+                    {!opt.correct && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onOpenTutor()
+                        }}
+                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--warm)] underline underline-offset-4"
+                      >
+                        这里卡住了？点此进入动手实验室与大白话特训 →
+                      </button>
+                    )}
+                  </div>
                 )}
               </button>
             )

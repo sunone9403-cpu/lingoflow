@@ -507,6 +507,7 @@ function WriteStudio({
 function LiteratureDissectionView({ settings }: { settings: UserProgress['settings'] }) {
   const [activeWorkId, setActiveWorkId] = useState(LITERARY_WORKS[0].id)
   const [openSentIdx, setOpenSentIdx] = useState<number | null>(0)
+  const [plainSentIdx, setPlainSentIdx] = useState<number | null>(null)
   const [showMatrix, setShowMatrix] = useState(false)
 
   const work = LITERARY_WORKS.find((w) => w.id === activeWorkId) ?? LITERARY_WORKS[0]
@@ -672,6 +673,29 @@ function LiteratureDissectionView({ settings }: { settings: UserProgress['settin
                       <span className="font-semibold text-[var(--warm)]">美在哪里：</span>
                       <span className="text-[var(--ink)]">{sent.aestheticWhy}</span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setPlainSentIdx(plainSentIdx === idx ? null : idx)}
+                      className="w-full py-2 rounded-xl border border-[var(--warm)]/40 bg-[var(--warm-soft)]/50 text-[12px] font-medium text-[var(--warm)]"
+                    >
+                      {plainSentIdx === idx ? '收起白话逐层拆解' : '这句还是没太懂 · 拆成最简白话三步看 →'}
+                    </button>
+                    {plainSentIdx === idx && (
+                      <div className="p-3 rounded-xl bg-[var(--card-soft)] space-y-1.5 text-[12px] text-[var(--ink)]">
+                        <div>
+                          <strong>第 1 步（先砍光修饰，只看最简单的一句）：</strong>
+                          {sent.backbone}
+                        </div>
+                        <div>
+                          <strong>第 2 步（作者往主干上加了哪些画面配件）：</strong>
+                          {sent.modifiers}
+                        </div>
+                        <div>
+                          <strong>第 3 步（再大声跟读原句，听出声音与结构怎么配合）：</strong>
+                          点一下本句听原声，留意重音砸在核心实词上时的律动感。
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

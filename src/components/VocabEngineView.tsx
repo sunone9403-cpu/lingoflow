@@ -38,6 +38,7 @@ import { splitWordIntoSyllables } from '../utils/phonicsEngine'
 import { findConstellationForWord } from '../data/unifiedSystem'
 import { playGentleChime, speakText, stopSpeaking } from '../utils/audio'
 import { RootConstellationStudio } from './RootConstellationStudio'
+import { WordDeepTutorModal } from './DeepTutorWorkshop'
 
 interface VocabEngineViewProps {
   progress: UserProgress
@@ -574,16 +575,23 @@ function ListStudySession({
     return []
   })
   const [quizRevealed, setQuizRevealed] = useState(false)
+  const [deepWordOpen, setDeepWordOpen] = useState(false)
 
   const currentWord = words[cursor]
 
   const wordPrinciples = useMemo(() => {
-    if (!currentWord) return { syllables: [] as string[], whyLines: [] as { title: string; detail: string }[] }
+    if (!currentWord) {
+      return {
+        syllables: [] as string[],
+        boxes: [] as ReturnType<typeof alignOrthographicBoxes>,
+        whyLines: [] as { title: string; detail: string }[],
+      }
+    }
     const arpa = cmuMap?.get(currentWord.word)
     const boxes = alignOrthographicBoxes(currentWord.word, arpa)
     const syls = splitWordIntoSyllables(currentWord.word)
     const whyLines = explainWordOrthography(currentWord.word, boxes, syls, currentWord.rootHint)
-    return { syllables: syls, whyLines }
+    return { syllables: syls, boxes, whyLines }
   }, [currentWord, cmuMap])
 
   const advanceStudyWord = (markHard: boolean) => {
@@ -804,7 +812,29 @@ function ListStudySession({
                   </div>
                 </div>
               )}
+
+              {/* Zero-shame in-place deep walkthrough button */}
+              <button
+                type="button"
+                onClick={() => setDeepWordOpen(true)}
+                className="w-full py-2 rounded-xl border border-[var(--warm)]/40 bg-[var(--warm-soft)]/50 text-[12.5px] font-medium text-[var(--warm)]"
+              >
+                这个词没读懂 / 没看懂怎么拆？原地逐格白话深讲 →
+              </button>
             </div>
+
+            {deepWordOpen && (
+              <WordDeepTutorModal
+                word={currentWord.word}
+                ipa={currentWord.ipa}
+                zh={currentWord.zh}
+                syllables={wordPrinciples.syllables}
+                boxes={wordPrinciples.boxes}
+                rootHint={currentWord.rootHint}
+                settings={settings}
+                onClose={() => setDeepWordOpen(false)}
+              />
+            )}
 
             <p className="text-center text-[11.5px] text-[var(--ink-faint)]">
               杨鹏速刷心法：每词看懂原理 8–12 秒就过，满 10 词立刻做 5 分钟极速再认！
