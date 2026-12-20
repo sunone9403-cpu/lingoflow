@@ -18,15 +18,15 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install dependencies & build web bundle
+      - name: Install dependencies, test & build web bundle
         run: |
           npm ci
           npm test
           npm run build
 
-      - name: Add & sync Capacitor iOS project
+      - name: Add & sync Capacitor iOS project (SPM)
         run: |
-          npx cap add ios
+          npx cap add ios --packagemanager SPM
           npx cap sync ios
 
       - name: Configure iOS Info.plist & App Icon
@@ -39,7 +39,6 @@ jobs:
             /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 用于本地离线口语跟读录音与原声对比（音频仅保存在本机，绝不上传）" "$PLIST"
           /usr/libexec/PlistBuddy -c "Set :NSSpeechRecognitionUsageDescription 用于辅助本地口语跟读练习" "$PLIST" || \
             /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 用于辅助本地口语跟读练习" "$PLIST"
-          # Replace default AppIcon with our opaque 1024x1024 icon
           ICONSET="ios/App/App/Assets.xcassets/AppIcon.appiconset"
           if [ -d "$ICONSET" ] && [ -f "public/icon-1024.png" ]; then
             cp public/icon-1024.png "$ICONSET/AppIcon-512@2x.png"
