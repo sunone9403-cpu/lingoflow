@@ -187,4 +187,64 @@ export const LITERARY_WORKS: LiteraryWork[] = [
       },
     ],
   },
+  {
+    id: 'lit-hemingway-iceberg',
+    stageLabel: '冰山美学 · 中西白描对照',
+    title: 'The Old Man and the Sea（《老人与海》冰山选段）',
+    author: 'Ernest Hemingway（欧内斯特·海明威）',
+    theme: '古英语单音节实词 + 冰山克制 vs 中国白描《湖心亭看雪》',
+    coreContrast:
+      '海明威著名的「冰山理论」（水面只露 1/8 事实，7/8 情感沉在冰下）与中国明清散文「白描」（不事雕琢、零抒情形容词）殊途同归；区别在于海明威靠「一连串极简短句 + 古英语动词肌肉 + 精准头韵」砸出钢铁般的冷硬质感。',
+    cnParallel: {
+      title: '对照中国白描 · 张岱《湖心亭看雪》',
+      text: '雾凇沆砀，天与云与山与水，上下一白。\n湖上影子，惟长堤一痕、湖心亭一点、与余舟一芥、舟中人两三粒而已。',
+      compareNote:
+        '张岱连用三个「与」和一连串极小量词（痕、点、芥、粒），把天地苍茫缩进水墨孤寂；海明威连用单音节名词与最质朴的 and，让每一次呼吸和搏斗都像刀刻进石头里。两者都证明：最高级的美，永远靠删减而非堆砌。',
+    },
+    sentences: [
+      {
+        en: 'Everything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated.',
+        zh: '他身上的一切都显老，唯独那双眼睛，像海水一样湛蓝，欢快而不屈。',
+        backbone: 'Everything was old; they were the same color and were cheerful and undefeated',
+        modifiers: 'except his eyes（例外聚焦）+ 连续两个极简 and（Polysyndeton 连词叠用，模仿口语喘息与朴素史诗感）',
+        aestheticWhy:
+          '整句 22 个词，几乎全是单音节古英语词（old, eyes, sea），唯有句尾最后一词压轴放出三音节拉丁派生词 undefeated（不屈的）！前轻后重，如雕塑最后一刀点睛。',
+      },
+      {
+        en: 'A man can be destroyed but not defeated.',
+        zh: '一个人可以被毁灭，但绝不会被打败。',
+        backbone: 'A man（主） + can be destroyed（被动谓语） + but not defeated（对照被动）',
+        modifiers: '零修饰、零副词、零废话，8 个词凝成世界文学史最硬的一句格言',
+        aestheticWhy:
+          '词源与声学的双绝：destroy（de-向下 + struct 建筑 → 把肉体拆毁）vs defeat（de-解除 + fact 行动 → 让意志认输），两个词共享重爆破头韵 d- 和尾音 -ed，声音本身就在正面硬刚！',
+      },
+    ],
+  },
+  {
+    id: 'lit-dickens-symphony',
+    stageLabel: '形合交响长句 · 专八美学',
+    title: 'A Tale of Two Cities（《双城记》史诗开篇）',
+    author: 'Charles Dickens（查尔斯·狄更斯）',
+    theme: '英语「形合建筑排比」的宏阔交响力',
+    coreContrast:
+      '中文觉得反复出现 "it was... it was..." 显得啰嗦，但在英语这门「形合建筑语言」里，正是这组铁打不动的句法脚手架（Anaphora 首语重复 + Antithesis 正反对照），造出了贝多芬交响乐定音鼓般的时代震荡感！',
+    sentences: [
+      {
+        en: 'It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness,',
+        zh: '那是最好的时代，那是最坏的时代；那是智慧的年代，那是愚蠢的年代，',
+        backbone: '四组完全对称的 S + V + C（It was + the [名词短语]）',
+        modifiers: '每两句构成一组绝对反义镜像（best ↔ worst, wisdom ↔ foolishness）',
+        aestheticWhy:
+          '为什么英语不怕重复 It was？因为形式主语 It was 退化为节拍器（da-da），把全部重音聚光灯打在交替撞击的核心词上（BEST / WORST / WIS-dom / FOOL-ish-ness），听觉上宛如钟摆在革命前夜剧烈摇荡！',
+      },
+      {
+        en: 'it was the spring of hope, it was the winter of despair, we had everything before us, we had nothing before us.',
+        zh: '那是希望之春，那是绝望之冬；我们面前拥有一切，我们面前一无所有。',
+        backbone: '视角骤然从客观 It was 切换为主观 we had（拉近镜头，把读者卷入历史洪流）',
+        modifiers: '季节具象隐喻（spring of hope ↔ winter of despair）→ 存在感对撞（everything ↔ nothing）',
+        aestheticWhy:
+          '注意最后两句的镜头推进：前六句全是冷峻旁观的 It was，到这里猛地换成 we had —— 仿佛交响乐弦乐齐奏推向高潮，让几百年后的读者瞬间觉得「我就在现场」！',
+      },
+    ],
+  },
 ]

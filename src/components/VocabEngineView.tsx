@@ -35,15 +35,20 @@ import {
 } from '../utils/vocabEngine'
 import { alignOrthographicBoxes } from '../utils/orthographicEngine'
 import { splitWordIntoSyllables } from '../utils/phonicsEngine'
+import { findConstellationForWord } from '../data/unifiedSystem'
 import { playGentleChime, speakText, stopSpeaking } from '../utils/audio'
+import { RootConstellationStudio } from './RootConstellationStudio'
 
 interface VocabEngineViewProps {
   progress: UserProgress
   vocab10k: VocabItem[]
   vocabReady: boolean
   cmuMap: Map<string, string> | null
+  initialMode?: 'constellations' | 'lists'
   onUpdateVocab: (updater: (prev: VocabEngineState) => VocabEngineState) => void
   onAddHardToSrs: (item: VocabItem) => void
+  onAddFamilyToSrs: (items: { word: string; zh: string; note: string }[]) => void
+  onMarkConstellationMastered: (id: string) => void
 }
 
 type ActiveSession =
@@ -56,9 +61,14 @@ export function VocabEngineView({
   vocab10k,
   vocabReady,
   cmuMap,
+  initialMode = 'constellations',
   onUpdateVocab,
   onAddHardToSrs,
+  onAddFamilyToSrs,
+  onMarkConstellationMastered,
 }: VocabEngineViewProps) {
+  const [mode, setMode] = useState<'constellations' | 'lists'>(initialMode)
+  const [jumpConstellationId, setJumpConstellationId] = useState<string | null>(null)
   const [session, setSession] = useState<ActiveSession>(null)
   const [browseBand, setBrowseBand] = useState<1 | 2 | 3 | 4>(1)
   const [showAllLists, setShowAllLists] = useState(false)
@@ -217,6 +227,44 @@ export function VocabEngineView({
 
   return (
     <div className="space-y-5 pb-8">
+      {/* Clean 2-Mode Toggle: Root Constellations (一通百通) vs Yang Peng 10k Rolling Lists */}
+      <div className="p-1 rounded-2xl bg-[var(--bg-subtle)] grid grid-cols-2 gap-1">
+        <button
+          type="button"
+          onClick={() => setMode('constellations')}
+          className={`h-10 rounded-xl text-[13.5px] font-medium transition-all ${
+            mode === 'constellations'
+              ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm'
+              : 'text-[var(--ink-muted)]'
+          }`}
+        >
+          词根星系 · 一通百通
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode('lists')}
+          className={`h-10 rounded-xl text-[13.5px] font-medium transition-all ${
+            mode === 'lists'
+              ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm'
+              : 'text-[var(--ink-muted)]'
+          }`}
+        >
+          杨鹏百词 · 10,000词
+        </button>
+      </div>
+
+      {mode === 'constellations' ? (
+        <RootConstellationStudio
+          vocab10k={vocab10k}
+          masteredConstellations={progress.masteredConstellations}
+          settings={progress.settings}
+          initialConstellationId={jumpConstellationId}
+          onClearInitial={() => setJumpConstellationId(null)}
+          onMarkConstellationMastered={onMarkConstellationMastered}
+          onAddFamilyToSrs={onAddFamilyToSrs}
+        />
+      ) : (
+      <>
       {/* Header */}
       <div className="flex items-end justify-between px-1">
         <div>
@@ -472,6 +520,8 @@ export function VocabEngineView({
           </div>
         )}
       </section>
+      </>
+      )}
     </div>
   )
 }
@@ -716,6 +766,32 @@ function ListStudySession({
                   <div className="text-[13px] text-[var(--ink)] leading-relaxed">{currentWord.rootHint}</div>
                 </div>
               )}
+
+              {/* Live Constellation Link (Bridges 100-word drill to Root Family!) */}
+              {(() => {
+                const kin = findConstellationForWord(currentWord.word)
+                if (!kin) return null
+                return (
+                  <div className="px-3.5 py-2.5 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)]/50 space-y-1">
+                    <div className="text-[11px] font-semibold text-[var(--accent)]">
+                      所属词源星系：{kin.root}（{kin.coreImage}）
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {kin.coreMembers
+                        .filter((m) => m.word !== currentWord.word)
+                        .slice(0, 5)
+                        .map((m) => (
+                          <span
+                            key={m.word}
+                            className="font-serif-en text-[11.5px] px-2 py-0.5 rounded bg-[var(--card)] text-[var(--ink)]"
+                          >
+                            {m.word} <span className="font-sans text-[10px] text-[var(--ink-muted)]">{m.zh.split('；')[0]}</span>
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                )
+              })()}
 
               {/* Concise 1-line Orthography WHY */}
               {wordPrinciples.whyLines[0] && (

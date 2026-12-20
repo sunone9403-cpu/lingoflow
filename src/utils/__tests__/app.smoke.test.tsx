@@ -9,7 +9,7 @@ const MOCK_VOCAB_TSV = Array.from({ length: 120 }, (_, i) => {
   return `${w}\t/test/\tn. 释义${i}\t1\t牛津核心\t拉丁词根 vid = 看见`
 }).join('\n')
 
-describe('LingoFlow v3 Persistent Progress, Resume, 100-Word Engine & Aesthetics', () => {
+describe('LingoFlow 4.0 Unified Grand Theory, Constellations, Resume & Aesthetics', () => {
   afterEach(() => {
     cleanup()
   })
@@ -26,66 +26,76 @@ describe('LingoFlow v3 Persistent Progress, Resume, 100-Word Engine & Aesthetics
         return Promise.resolve({
           ok: true,
           text: async () =>
-            'evidence\tEH1 V AH0 D AH0 N S\nlight\tL AY1 T\nnight\tN AY1 T\nbright\tB R AY1 T\nnature\tN EY1 CH ER0\n',
+            'evidence\tEH1 V AH0 D AH0 N S\nlight\tL AY1 T\nnight\tN AY1 T\nbright\tB R AY1 T\nnature\tN EY1 CH ER0\ninspire\tIH0 N S P AY1 ER0\n',
         })
       })
     )
   })
 
-  it('auto-saves exact lesson step checkpoint and resumes without restarting from zero', () => {
+  it('opens Four-Axiom Grand Theory and auto-saves/resumes Lesson 0 exact step across reload', () => {
     const { unmount } = render(<App />)
 
-    // Enter Lesson 1 -> advance from Step 1 to Step 2
-    fireEvent.click(screen.getByRole('button', { name: /进入第 1 课/ }))
-    expect(screen.getByText(/文字只是声音的乐谱/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /看透原理了，验证一下/ }))
-    expect(screen.getByText(/用口腔物理规律判断/)).toBeTruthy()
+    // Open Grand Theory modal (四大总纲图谱)
+    fireEvent.click(screen.getByRole('button', { name: /四大总纲图谱/ }))
+    expect(screen.getByText('英语一通百通 · 底层总纲')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '格林血缘' }))
+    expect(screen.getAllByText(/格林定律/).length).toBeGreaterThanOrEqual(4)
+    fireEvent.click(screen.getByRole('button', { name: '关闭总纲' }))
 
-    // Exit mid-lesson and simulate full page reload on iPhone
+    // Enter Lesson 0 -> advance to Step 2 -> exit -> reload -> resume directly at Step 2
+    fireEvent.click(screen.getByRole('button', { name: /进入第 0 课/ }))
+    expect(screen.getByText(/英语不是十万条零碎规则/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /看透原理了，验证一下/ }))
+    expect(screen.getByText(/用刚才的 4 条总律/)).toBeTruthy()
+
     fireEvent.click(screen.getByRole('button', { name: '退出并保存进度' }))
     unmount()
 
     render(<App />)
-    const resumeBtn = screen.getByRole('button', { name: /继续上次进度（第 2\/3 节）/ })
-    expect(resumeBtn).toBeTruthy()
-
-    // Clicking resume lands directly on Step 2 (NEVER restarts at Step 1!)
+    const resumeBtn = screen.getByRole('button', { name: /继续上次进度（第 2\/2 节）/ })
     fireEvent.click(resumeBtn)
-    expect(screen.getByText(/用口腔物理规律判断/)).toBeTruthy()
+    expect(screen.getByText(/用刚才的 4 条总律/)).toBeTruthy()
   })
 
-  it('persists exact per-word cursor inside 100-word List across reload', async () => {
+  it('opens Root Constellation Studio and persists 100-word List cursor across reload', async () => {
     const { unmount } = render(<App />)
     fireEvent.click(screen.getByRole('button', { name: '百词' }))
 
+    // Default mode: Root Constellations (一通百通)
+    expect(screen.getByText(/词源星系 · 记 1 根通 20 词/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /spec \/ spic/ }))
+    expect(screen.getByText(/举一反三推词检验/)).toBeTruthy()
+
+    // Switch to Yang Peng 10k rolling lists
+    fireEvent.click(screen.getByRole('button', { name: /杨鹏百词/ }))
     const startListBtn = await waitFor(() =>
       screen.getByRole('button', { name: /开始 List 1（100 词微循环）/ })
     )
     fireEvent.click(startListBtn)
 
-    // Advance 2 words
     fireEvent.click(screen.getByRole('button', { name: /看懂了，下一个/ }))
     fireEvent.click(screen.getByRole('button', { name: /看懂了，下一个/ }))
     fireEvent.click(screen.getByRole('button', { name: '退出并保存断点' }))
     unmount()
 
-    // Reopen app -> resumes directly at Word 3!
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: '百词' }))
+    fireEvent.click(screen.getByRole('button', { name: /杨鹏百词/ }))
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /从第 3 词原地继续/ })).toBeTruthy()
     })
   })
 
-  it('shows First-Principles WHY panel in Decoder and Literary Aesthetics in Studio', async () => {
+  it('shows Etymology Sibling Web in Decoder and 4-Dimension Aesthetics Matrix in Studio', () => {
     render(<App />)
 
     fireEvent.click(screen.getByRole('button', { name: '解词' }))
     expect(screen.getByText(/底层原理：为什么要这样拆、这样读、是这个意思？/)).toBeTruthy()
+    expect(screen.getByText(/词源血缘星系：vid \/ vis/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '读写' }))
     fireEvent.click(screen.getByRole('button', { name: '文学精读与美学' }))
-    expect(screen.getByText(/原版文学精读 × 中西美学对照/)).toBeTruthy()
-    expect(screen.getByText(/对照唐诗 · 贾岛《寻隐者不遇》/)).toBeTruthy()
+    expect(screen.getByText(/总纲对照：英语文学 vs 中文文学/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Ernest Hemingway' })).toBeTruthy()
   })
 })

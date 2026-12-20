@@ -138,6 +138,7 @@ export interface PrincipleCardStep {
   title: string
   coreWhy: string          // Clear first-principles explanation of WHY
   masterRef: string        // e.g. "赖世雄语音法 · 口腔物理" / "旋元佑《语法俱乐部》"
+  crossDomainLink?: string // 一通百通横向贯通：这条原理同时打通英语的哪几个维度
   keyPoints: {
     head: string
     body: string
@@ -326,6 +327,7 @@ export interface UserSettings {
 export interface UserProgress {
   planStartDate: string                         // YYYY-MM-DD (computes Day 1..180!)
   completedLessons: string[]
+  masteredConstellations: string[]              // Saved Root Constellations mastered via deduction!
   lessonCheckpoints: Record<string, LessonCheckpoint> // Auto-saves exact step inside EVERY lesson!
   lastActiveLessonId: string | null
   vocab: VocabEngineState                       // Full 10,000-word Yang Peng 17-day rolling state!

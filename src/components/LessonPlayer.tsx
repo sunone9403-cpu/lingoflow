@@ -247,6 +247,16 @@ function PrincipleStepView({
         <p className="text-[13.5px] text-[var(--ink)] leading-relaxed">{step.coreWhy}</p>
       </div>
 
+      {/* Cross-domain "一通百通" synthesis banner */}
+      {step.crossDomainLink && (
+        <div className="p-3.5 rounded-2xl border border-[var(--warm)]/35 bg-[var(--warm-soft)]/55 space-y-1">
+          <div className="text-[11px] font-semibold tracking-wide text-[var(--warm)]">
+            一通百通 · 横向贯通
+          </div>
+          <p className="text-[12.5px] text-[var(--ink)] leading-relaxed">{step.crossDomainLink}</p>
+        </div>
+      )}
+
       {/* Optional crisp side-by-side comparison table */}
       {step.comparison && (
         <div className="card-surface overflow-hidden">

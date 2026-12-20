@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Search, Volume2, Bookmark, BookmarkCheck, Sparkles, X, HelpCircle } from 'lucide-react'
+import { Search, Volume2, Bookmark, BookmarkCheck, Sparkles, X, HelpCircle, Network } from 'lucide-react'
 import type { UserProgress, VocabItem } from '../types'
 import { RICH_LEXICON_MAP } from '../data/lexiconIndex'
+import { findConstellationForWord } from '../data/unifiedSystem'
 import { decodeWord } from '../utils/phonicsEngine'
 import { alignOrthographicBoxes, findOrthographicFamily } from '../utils/orthographicEngine'
 import { explainWordOrthography } from '../utils/vocabEngine'
@@ -17,7 +18,7 @@ interface DecodeViewProps {
   onWordDecoded: () => void
 }
 
-const SAMPLE_WORDS = ['evidence', 'light', 'nature', 'through', 'clarity', 'philosophy']
+const SAMPLE_WORDS = ['evidence', 'inspire', 'perspective', 'light', 'nature', 'through']
 
 export function DecodeView({
   progress,
@@ -55,6 +56,11 @@ export function DecodeView({
     if (!decoded) return { samePattern: [], sameSoundContrast: [], endingPattern: '' }
     return findOrthographicFamily(decoded.word, cmuMap, RICH_LEXICON_MAP, 8)
   }, [decoded, cmuMap])
+
+  const constellation = useMemo(() => {
+    if (!decoded) return null
+    return findConstellationForWord(decoded.word)
+  }, [decoded])
 
   const zhMeaning = decoded?.lexicon?.zh || vocabMeta?.zh || ''
   const inDeck = decoded ? Boolean(progress.srsDeck[decoded.word]) : false
@@ -264,6 +270,39 @@ export function DecodeView({
               )}
             </div>
           </section>
+
+          {/* Etymology Constellation Sibling Web (一通百通同源亲戚网!) */}
+          {constellation && (
+            <section className="card-surface p-4 border-l-4 border-l-[var(--warm)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--warm)]">
+                  <Network className="w-4 h-4" />
+                  词源血缘星系：{constellation.root}
+                </div>
+                <span className="text-[11px] text-[var(--ink-faint)]">懂 1 根通全族</span>
+              </div>
+              <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
+                <strong className="text-[var(--ink)]">{constellation.coreImage}</strong> — {constellation.whyUnifies}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {constellation.coreMembers.map((m) => (
+                  <button
+                    key={m.word}
+                    type="button"
+                    onClick={() => submitWord(m.word)}
+                    className={`px-3 py-1.5 rounded-xl text-[13px] active:scale-95 transition-transform ${
+                      m.word === decoded.word
+                        ? 'bg-[var(--ink)] text-[var(--bg)]'
+                        : 'bg-[var(--warm-soft)] text-[var(--warm)]'
+                    }`}
+                  >
+                    <span className="font-serif-en font-semibold">{m.word}</span>
+                    <span className="ml-1.5 text-[11px] opacity-85">{m.zh.split('；')[0]}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Word Family */}
           {(family.samePattern.length > 0 || family.sameSoundContrast.length > 0) && (

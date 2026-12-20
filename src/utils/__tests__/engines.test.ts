@@ -25,6 +25,14 @@ import { analyzeWriting } from '../writingAnalyzer'
 import { RICH_LEXICON_MAP } from '../../data/lexiconIndex'
 import { MASTER_LESSONS } from '../../data/masterCurriculum'
 import { LITERARY_WORKS } from '../../data/literaryTexts'
+import {
+  FOUR_GRAND_AXIOMS,
+  GRIMM_BRIDGES,
+  ROOT_CONSTELLATIONS,
+  UNIVERSAL_PREFIXES,
+  findConstellationForWord,
+  getCorpusSiblingsForConstellation,
+} from '../../data/unifiedSystem'
 import type { VocabItem } from '../../types'
 
 function loadRealCmuMap(): Map<string, string> {
@@ -137,18 +145,35 @@ describe('First-Principles Orthography WHY Engine & 117k CMUdict', () => {
   })
 })
 
-describe('Strict Prerequisite Curriculum & Comparative Literary Aesthetics', () => {
-  it('contains 15 lessons across 5 stages and enforces ZERO sentence building before Stage 2 Grammar', () => {
-    expect(MASTER_LESSONS.length).toBe(15)
+describe('Strict Prerequisite Curriculum, Unified Grand System & Literary Aesthetics', () => {
+  const vocab = loadRealVocab10k()
+
+  it('contains 16 lessons (Lesson 0 Grand Axioms + 15 progressive) with ZERO sentence building in Stage 1', () => {
+    expect(MASTER_LESSONS.length).toBe(16)
     const stage1 = MASTER_LESSONS.filter((l) => l.stage === 1)
-    expect(stage1.length).toBe(5)
+    expect(stage1.length).toBe(6)
     for (const lesson of stage1) {
       for (const step of lesson.steps) {
         expect(step.type).not.toBe('syntax-build')
         expect(step.type).not.toBe('guided-write')
       }
     }
-    expect(LITERARY_WORKS.length).toBeGreaterThanOrEqual(5)
-    expect(LITERARY_WORKS.some((w) => Boolean(w.cnParallel))).toBe(true)
+    expect(LITERARY_WORKS.length).toBe(7)
+    expect(LITERARY_WORKS.filter((w) => Boolean(w.cnParallel)).length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('unifies 4 Grand Axioms, 12 Prefixes, 5 Grimm Bridges, and 24 Mother Root Constellations linked to 10k corpus', () => {
+    expect(FOUR_GRAND_AXIOMS.length).toBe(4)
+    expect(UNIVERSAL_PREFIXES.length).toBe(12)
+    expect(GRIMM_BRIDGES.length).toBe(5)
+    expect(ROOT_CONSTELLATIONS.length).toBe(24)
+
+    const spec = findConstellationForWord('perspective')
+    expect(spec?.id).toBe('c-spec')
+    const siblings = getCorpusSiblingsForConstellation(spec!, vocab, 16)
+    expect(siblings.length).toBeGreaterThanOrEqual(8)
+
+    const spir = findConstellationForWord('inspire')
+    expect(spir?.id).toBe('c-spir')
   })
 })

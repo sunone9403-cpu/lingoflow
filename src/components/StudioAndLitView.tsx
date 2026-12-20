@@ -507,6 +507,7 @@ function WriteStudio({
 function LiteratureDissectionView({ settings }: { settings: UserProgress['settings'] }) {
   const [activeWorkId, setActiveWorkId] = useState(LITERARY_WORKS[0].id)
   const [openSentIdx, setOpenSentIdx] = useState<number | null>(0)
+  const [showMatrix, setShowMatrix] = useState(false)
 
   const work = LITERARY_WORKS.find((w) => w.id === activeWorkId) ?? LITERARY_WORKS[0]
 
@@ -518,6 +519,39 @@ function LiteratureDissectionView({ settings }: { settings: UserProgress['settin
         <p className="text-[12.5px] text-[var(--ink-muted)]">
           点击任意英文原句，展开「旋元佑语法主干手术 + 为什么这样写才美 + 与中文文学底层逻辑对比」。
         </p>
+      </div>
+
+      {/* Collapsible Unified Chinese-vs-English Literary Aesthetics Matrix */}
+      <div className="card-surface overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowMatrix((v) => !v)}
+          className="w-full px-4 py-3 flex items-center justify-between text-left text-[13px] font-semibold text-[var(--accent)]"
+        >
+          <span>总纲对照：英语文学 vs 中文文学「四大底层美学分野」</span>
+          <ChevronDown className={`w-4 h-4 transition-transform ${showMatrix ? 'rotate-180' : ''}`} />
+        </button>
+        {showMatrix && (
+          <div className="border-t border-[var(--border)] divide-y divide-[var(--border)] text-[12px]">
+            <div className="grid grid-cols-2 bg-[var(--card-soft)] font-semibold text-[var(--ink-muted)]">
+              <div className="px-3 py-2 border-r border-[var(--border)]">中文文学（意合水墨）</div>
+              <div className="px-3 py-2 text-[var(--accent)]">英文文学（形合建筑）</div>
+            </div>
+            {[
+              ['无主语留白，靠神气串联意象', '唯一主谓钢梁 + 从句精密链条'],
+              ['平仄四声 + 方块字对称颗粒感', '重音心跳（da-DUM）+ 头韵与辅音质感'],
+              ['动态多动词，借景抒情物我合一', '无灵主语 + 冰山克制反讽 + 延迟落锤'],
+              ['忌代词堆砌与冗长逻辑连接词', '三层词源温度切换（古英语短词 vs 拉丁长词）'],
+            ].map(([cn, en], idx) => (
+              <div key={idx} className="grid grid-cols-2">
+                <div className="px-3 py-2 border-r border-[var(--border)] text-[var(--ink-muted)] leading-relaxed">
+                  {cn}
+                </div>
+                <div className="px-3 py-2 text-[var(--ink)] leading-relaxed">{en}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Work picker pills */}

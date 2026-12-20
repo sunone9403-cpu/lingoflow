@@ -28,13 +28,16 @@ import { VocabEngineView } from './components/VocabEngineView'
 import { DecodeView } from './components/DecodeView'
 import { StudioAndLitView } from './components/StudioAndLitView'
 import { SettingsModal } from './components/SettingsModal'
+import { GrandTheoryModal } from './components/GrandTheoryModal'
 
 type TabId = 'path' | 'vocab' | 'decode' | 'studio'
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgressSync())
   const [tab, setTab] = useState<TabId>('path')
+  const [vocabModeHint, setVocabModeHint] = useState<'constellations' | 'lists'>('constellations')
   const [activeLesson, setActiveLesson] = useState<{ lesson: MasterLesson; startStep: number } | null>(null)
+  const [grandTheoryOpen, setGrandTheoryOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   const [cmuMap, setCmuMap] = useState<Map<string, string> | null>(null)
@@ -195,6 +198,36 @@ export function App() {
     [commitProgress]
   )
 
+  const handleAddFamilyToSrs = useCallback(
+    (items: { word: string; zh: string; note: string }[]) => {
+      commitProgress((prev) => {
+        const nextDeck = { ...prev.srsDeck }
+        for (const item of items) {
+          const key = item.word.trim().toLowerCase()
+          if (key && !nextDeck[key]) {
+            nextDeck[key] = createSrsCard(key, item.zh, item.note)
+          }
+        }
+        return { ...prev, srsDeck: nextDeck, studyDays: recordStudyDay(prev) }
+      })
+    },
+    [commitProgress]
+  )
+
+  const handleMarkConstellationMastered = useCallback(
+    (id: string) => {
+      commitProgress((prev) => {
+        if (prev.masteredConstellations.includes(id)) return prev
+        return {
+          ...prev,
+          masteredConstellations: [...prev.masteredConstellations, id],
+          studyDays: recordStudyDay(prev),
+        }
+      })
+    },
+    [commitProgress]
+  )
+
   const handleUpdateDraft = useCallback(
     (draft: EditorDraft) => {
       commitProgress((prev) => ({ ...prev, editorDraft: draft }))
@@ -278,7 +311,7 @@ export function App() {
         <div className="max-w-md mx-auto px-5 h-12 flex items-center justify-between">
           <div className="flex items-baseline gap-2">
             <span className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">语脉</span>
-            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow 3.0</span>
+            <span className="font-serif-en text-[12.5px] text-[var(--ink-faint)]">LingoFlow 4.0</span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -321,20 +354,28 @@ export function App() {
           <MasterPathView
             progress={progress}
             onOpenLesson={handleOpenLesson}
-            onJumpToVocab={() => setTab('vocab')}
+            onOpenGrandTheory={() => setGrandTheoryOpen(true)}
+            onJumpToVocab={(m = 'lists') => {
+              setVocabModeHint(m)
+              setTab('vocab')
+            }}
           />
         )}
 
         {tab === 'vocab' && (
           <VocabEngineView
+            key={vocabModeHint}
             progress={progress}
             vocab10k={vocab10k}
             vocabReady={vocabReady}
             cmuMap={cmuMap}
+            initialMode={vocabModeHint}
             onUpdateVocab={handleUpdateVocab}
             onAddHardToSrs={(item) =>
               handleAddSrsWord(item.word, item.zh, item.rootHint || item.tag)
             }
+            onAddFamilyToSrs={handleAddFamilyToSrs}
+            onMarkConstellationMastered={handleMarkConstellationMastered}
           />
         )}
 
@@ -399,6 +440,13 @@ export function App() {
           })}
         </div>
       </nav>
+
+      {/* Unified Four-Axiom Grand Theory Overlay */}
+      <GrandTheoryModal
+        open={grandTheoryOpen}
+        settings={progress.settings}
+        onClose={() => setGrandTheoryOpen(false)}
+      />
 
       {/* Settings Sheet */}
       <SettingsModal

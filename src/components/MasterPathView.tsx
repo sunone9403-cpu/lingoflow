@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowRight, Check, ChevronDown, Clock, Compass, RotateCcw } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Clock, Compass, Network, RotateCcw, Sparkles } from 'lucide-react'
 import type { MasterLesson, UserProgress } from '../types'
 import { MASTER_LESSONS, MASTER_STAGES } from '../data/masterCurriculum'
+import { ROOT_CONSTELLATIONS } from '../data/unifiedSystem'
 import { daysSinceStart } from '../utils/storage'
 import { getDueReviewLists } from '../utils/vocabEngine'
 import { SceneArt } from './SceneArt'
@@ -9,13 +10,15 @@ import { SceneArt } from './SceneArt'
 interface MasterPathViewProps {
   progress: UserProgress
   onOpenLesson: (lesson: MasterLesson, resetToStart?: boolean) => void
-  onJumpToVocab: () => void
+  onJumpToVocab: (mode?: 'constellations' | 'lists') => void
+  onOpenGrandTheory: () => void
 }
 
 export function MasterPathView({
   progress,
   onOpenLesson,
   onJumpToVocab,
+  onOpenGrandTheory,
 }: MasterPathViewProps) {
   const [showBlueprint, setShowBlueprint] = useState(false)
 
@@ -85,14 +88,41 @@ export function MasterPathView({
           </div>
         </div>
 
+        {/* Unified Grand Theory 1-tap portal + Daily dual-track */}
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={onOpenGrandTheory}
+            className="px-3 py-2.5 rounded-xl bg-[var(--warm-soft)] text-left active:scale-[0.98] transition-transform"
+          >
+            <div className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--warm)]">
+              <Sparkles className="w-3.5 h-3.5" />
+              四大总纲图谱
+            </div>
+            <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">一通百通 · 格林血缘</div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onJumpToVocab('constellations')}
+            className="px-3 py-2.5 rounded-xl bg-[var(--accent-soft)] text-left active:scale-[0.98] transition-transform"
+          >
+            <div className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent)]">
+              <Network className="w-3.5 h-3.5" />
+              词源星系 {progress.masteredConstellations.length}/{ROOT_CONSTELLATIONS.length}
+            </div>
+            <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">记 1 根裂变 20 词</div>
+          </button>
+        </div>
+
         {/* Today's dual-track quick action: 100-word/day sync */}
         <button
           type="button"
-          onClick={onJumpToVocab}
-          className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--accent-soft)] flex items-center justify-between text-left active:scale-[0.99] transition-transform"
+          onClick={() => onJumpToVocab('lists')}
+          className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--card-soft)] border border-[var(--border)] flex items-center justify-between text-left active:scale-[0.99] transition-transform"
         >
           <div>
-            <div className="text-[13px] font-semibold text-[var(--accent)]">
+            <div className="text-[13px] font-semibold text-[var(--ink)]">
               今日百词轨道：{progress.vocab.todayStudiedCount} / {progress.vocab.dailyTarget} 词
             </div>
             <div className="text-[11.5px] text-[var(--ink-muted)] mt-0.5">
