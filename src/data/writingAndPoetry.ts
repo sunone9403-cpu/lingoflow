@@ -2,6 +2,21 @@ import type { EssayPrompt, PoemShowcase } from '../types'
 
 export const ESSAY_PROMPTS: EssayPrompt[] = [
   {
+    id: 'es-a0-first-line',
+    level: 'A0',
+    title: '第 0 步（最简单）：只写 1～2 句 4 词极简英文',
+    promptZh: '零压力破冰！完全不用管长难句，只要按「谁 + 动作 + 对象」写出 1～2 句真实短句就算成功。',
+    structure: [
+      { step: '1', label: '极简动作句', starter: 'I made warm tea.', tip: '主语 + 动词 + 对象，3～4 个最基础词就成立！' },
+      { step: '2', label: '极简感受句', starter: 'My mind feels calm.', tip: '用 feels + 形容词（calm / light / good），绝不会错' },
+    ],
+    modelText: 'I made warm tea. Soft rain fell outside. My mind feels calm.',
+    modelZh: '我泡了暖茶。外面下起细雨。我的心很平静。',
+    nativeUpgrades: [
+      { basic: 'I am good', native: 'My mind feels calm', why: '哪怕只有 4 个基础词，换上 feels 立刻有母语温度。' },
+    ],
+  },
+  {
     id: 'es-a1-moment',
     level: 'A1',
     title: '三句微日记：记录今天最放松的一刻',

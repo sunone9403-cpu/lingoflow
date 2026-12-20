@@ -11,6 +11,7 @@ import {
   BookOpen,
   Search,
   RefreshCw,
+  Lightbulb,
 } from 'lucide-react'
 import { CORE_LEXICON } from '../data/coreLexicon'
 import { PHONICS_LESSONS } from '../data/phonicsLessons'
@@ -59,6 +60,23 @@ export function TodayView({
     { id: 'hum', label: '静心', icon: Sparkles },
   ]
 
+  // Compute progressive stage (1 = 26 letters/A0, 2 = Phonics+Logic foundation, 3 = Roots+Flow, 4 = Native mastery)
+  const currentStageNum =
+    progress.completedPhonics.length < 3
+      ? 1
+      : progress.completedPhonics.length < 8 || progress.completedLogic.length < 4
+        ? 2
+        : progress.completedLogic.length < 9
+          ? 3
+          : 4
+
+  const stageLabels = [
+    { n: 1, name: '1 声音启蒙', desc: '26字母 → 简单3字母直拼' },
+    { n: 2, name: '2 拼读骨架', desc: '音节切分 → 基础句型逻辑' },
+    { n: 3, name: '3 词根流利', desc: '词根成网 → 连读与写短文' },
+    { n: 4, name: '4 母语诗文', desc: '细腻语感 → 散文与写诗' },
+  ]
+
   const hour = new Date().getHours()
   const greeting =
     hour < 6 ? '夜深了，放慢呼吸' : hour < 12 ? '早安，轻轻松松开始' : hour < 18 ? '午安，偷闲学十分钟' : '晚安，在静谧里沉淀'
@@ -82,6 +100,71 @@ export function TodayView({
         >
           <SlidersHorizontal className="w-4 h-4" />
         </button>
+      </div>
+
+      {/* Prominent Anti-Rote Method Banner */}
+      <button
+        type="button"
+        onClick={() => onNavigate('learn', 'method')}
+        className="pill-btn card-surface w-full p-4 text-left flex items-center justify-between gap-3 border-l-4"
+        style={{ borderLeftColor: 'var(--warm)' }}
+      >
+        <div className="flex items-start gap-3 min-w-0">
+          <div
+            className="w-9 h-9 rounded-2xl shrink-0 flex items-center justify-center"
+            style={{ backgroundColor: 'var(--warm-soft)', color: 'var(--warm)' }}
+          >
+            <Lightbulb className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold" style={{ color: 'var(--warm)' }}>
+              先看这里 · 拒绝死记硬背的 5 大核心方法
+            </div>
+            <p className="text-xs mt-0.5 leading-snug" style={{ color: 'var(--ink-muted)' }}>
+              声音切块、画面词根网、3 秒轻回想、乐高语序、大师仿写 + 4 阶段路线图
+            </p>
+          </div>
+        </div>
+        <ArrowRight className="w-4 h-4 shrink-0" style={{ color: 'var(--warm)' }} />
+      </button>
+
+      {/* Progressive 4-Stage Ladder (Simple -> Hard) */}
+      <div className="card-surface p-3.5 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+            循序渐进阶梯（当前：第 {currentStageNum} 阶 · 从简单到困难）
+          </span>
+        </div>
+        <div className="grid grid-cols-4 gap-1.5">
+          {stageLabels.map((st) => {
+            const active = st.n === currentStageNum
+            const passed = st.n < currentStageNum
+            return (
+              <button
+                key={st.n}
+                type="button"
+                onClick={() =>
+                  onNavigate(
+                    st.n === 4 ? 'write' : 'learn',
+                    st.n === 1 ? 'alphabet' : st.n === 2 ? 'phonics' : st.n === 3 ? 'roots' : undefined
+                  )
+                }
+                className="pill-btn p-2 rounded-xl text-left space-y-0.5"
+                style={{
+                  backgroundColor: active
+                    ? 'var(--accent)'
+                    : passed
+                      ? 'var(--accent-soft)'
+                      : 'var(--card-soft)',
+                  color: active ? 'var(--accent-ink)' : passed ? 'var(--accent)' : 'var(--ink-muted)',
+                }}
+              >
+                <div className="text-[11px] font-bold leading-tight">{st.name}</div>
+                <div className="text-[9px] leading-tight opacity-85">{st.desc}</div>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {/* Relaxing Ambient Soundscape Bar */}

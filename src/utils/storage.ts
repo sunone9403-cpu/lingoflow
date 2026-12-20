@@ -25,8 +25,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
 }
 
 const STARTER_WORDS = [
-  'light', 'time', 'make', 'mind', 'flow', 'quiet', 'speak', 'write',
-  'dream', 'through', 'understand', 'believe',
+  'light', 'time', 'make', 'mind', 'flow', 'rain', 'night', 'home', 'word', 'read',
 ]
 
 export function createDefaultProgress(): UserProgress {

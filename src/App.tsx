@@ -22,8 +22,8 @@ type MainTab = 'today' | 'decode' | 'learn' | 'write' | 'review'
 
 export function App() {
   const [tab, setTab] = useState<MainTab>('today')
-  const [learnInitialSub, setLearnInitialSub] = useState<'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'>('alphabet')
-  const [decoderSeedWord, setDecoderSeedWord] = useState<string>('architecture')
+  const [learnInitialSub, setLearnInitialSub] = useState<'method' | 'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'>('method')
+  const [decoderSeedWord, setDecoderSeedWord] = useState<string>('hope')
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   const [progress, setProgress] = useState<UserProgress>(() => loadProgressSync())
@@ -255,6 +255,10 @@ export function App() {
             onCompleteLogic={handleCompleteLogic}
             onCompleteShadowing={handleCompleteShadowing}
             onOpenWordInDecoder={handleOpenWordInDecoder}
+            onJumpFromMethod={(target) => {
+              if (target.word) setDecoderSeedWord(target.word)
+              handleNavigate(target.tab, target.sub)
+            }}
           />
         )}
 

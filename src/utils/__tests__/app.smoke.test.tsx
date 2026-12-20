@@ -38,22 +38,28 @@ describe('LingoFlow App UI Smoke Test (all 5 tabs & interactive labs)', () => {
     fireEvent.click(screen.getByRole('button', { name: '拆词' }))
     expect(screen.getByText('见词拆读器')).toBeTruthy()
 
-    // 3. Learn tab -> all 5 subtabs + interactive logic tense grid
+    // 3. Learn tab -> MethodView + all 5 progressive subtabs + interactive logic tense grid
     fireEvent.click(screen.getByRole('button', { name: '课程' }))
     expect(screen.getByText('系统课程')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '拼读12课' }))
+    expect(screen.getByText(/声音切块法/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '母语级路线图' }))
+    expect(screen.getByText(/第 1 阶段/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '避开 6 个死背坑' }))
+    expect(screen.getByText(/捧着单词表从 A 背到 Z/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '② 拼读12课' }))
     fireEvent.click(screen.getByText(/第一把钥匙/))
     expect(screen.getByText('核心规律')).toBeTruthy()
     fireEvent.click(screen.getByText(/返回拼读/))
 
-    fireEvent.click(screen.getByRole('button', { name: '底层逻辑' }))
+    fireEvent.click(screen.getByRole('button', { name: '③ 底层逻辑' }))
     fireEvent.click(screen.getByText(/时间 × 状态九宫格/))
     expect(screen.getByText(/交互式时态九宫格/)).toBeTruthy()
     fireEvent.click(screen.getByText(/返回底层逻辑/))
 
-    fireEvent.click(screen.getByRole('button', { name: '词根家族' }))
+    fireEvent.click(screen.getByRole('button', { name: '④ 词根家族' }))
     expect(screen.getByText(/spect \/ spic/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '母语跟读' }))
+    fireEvent.click(screen.getByRole('button', { name: '⑤ 母语跟读' }))
     expect(screen.getByText(/整篇母语朗读/)).toBeTruthy()
 
     // 4. Write & Poetry tab -> Essay + Poetry Studio + Showcase + Notebook

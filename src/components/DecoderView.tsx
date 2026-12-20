@@ -26,16 +26,17 @@ interface DecoderViewProps {
 }
 
 const SAMPLE_WORDS = [
-  'architecture',
-  'pronunciation',
-  'uncomfortable',
-  'extraordinary',
-  'luminous',
-  'psychology',
-  'serendipity',
+  'cat',
+  'hope',
+  'rain',
+  'quiet',
+  'window',
+  'morning',
   'whisper',
-  'intuition',
-  'ephemeral',
+  'horizon',
+  'perspective',
+  'architecture',
+  'extraordinary',
 ]
 
 export function DecoderView({
@@ -46,7 +47,7 @@ export function DecoderView({
   onAddToDeck,
   onRecordDecode,
 }: DecoderViewProps) {
-  const [query, setQuery] = useState(initialWord || 'architecture')
+  const [query, setQuery] = useState(initialWord || 'hope')
   const [customZh, setCustomZh] = useState('')
   const [spellMode, setSpellMode] = useState(false)
   const [spellInput, setSpellInput] = useState('')
@@ -139,6 +140,9 @@ export function DecoderView({
         </div>
 
         {/* Sample quick chips */}
+        <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+          示例词（从左到右：从简单 3 字母 → 13 字母长词循序渐进）：
+        </p>
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           {SAMPLE_WORDS.map((w) => {
             const active = decoded?.word === w

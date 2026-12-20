@@ -22,8 +22,9 @@ import { SHADOWING_DIALOGUES } from '../data/shadowingData'
 import { playGentleChime, speakText } from '../utils/audio'
 import type { LogicLesson, PhonicsLesson, UserProgress } from '../types'
 import { ShadowingRecorder } from './ShadowingRecorder'
+import { MethodView } from './MethodView'
 
-type LearnSubTab = 'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'
+type LearnSubTab = 'method' | 'alphabet' | 'phonics' | 'logic' | 'roots' | 'shadowing'
 
 interface LearnViewProps {
   progress: UserProgress
@@ -32,15 +33,17 @@ interface LearnViewProps {
   onCompleteLogic: (id: string) => void
   onCompleteShadowing: (id: string) => void
   onOpenWordInDecoder: (word: string) => void
+  onJumpFromMethod: (target: { tab: 'decode' | 'learn' | 'write' | 'review'; sub?: string; word?: string }) => void
 }
 
 export function LearnView({
   progress,
-  initialSubTab = 'alphabet',
+  initialSubTab = 'method',
   onCompletePhonics,
   onCompleteLogic,
   onCompleteShadowing,
   onOpenWordInDecoder,
+  onJumpFromMethod,
 }: LearnViewProps) {
   const [subTab, setSubTab] = useState<LearnSubTab>(initialSubTab)
   const [selectedLetterIdx, setSelectedLetterIdx] = useState(0)
@@ -65,11 +68,12 @@ export function LearnView({
   const { accent, voiceURI, speechRate, chimeEnabled } = progress.settings
 
   const tabs: { id: LearnSubTab; label: string }[] = [
-    { id: 'alphabet', label: '26字母音素' },
-    { id: 'phonics', label: '拼读12课' },
-    { id: 'logic', label: '底层逻辑' },
-    { id: 'roots', label: '词根家族' },
-    { id: 'shadowing', label: '母语跟读' },
+    { id: 'method', label: '核心方法' },
+    { id: 'alphabet', label: '① 26字母音素' },
+    { id: 'phonics', label: '② 拼读12课' },
+    { id: 'logic', label: '③ 底层逻辑' },
+    { id: 'roots', label: '④ 词根家族' },
+    { id: 'shadowing', label: '⑤ 母语跟读' },
   ]
 
   // ================== DETAIL: PHONICS LESSON ==================
@@ -736,6 +740,20 @@ export function LearnView({
           })}
         </div>
       </div>
+
+      {/* SUBTAB 0: ANTI-ROTE LEARNING METHODS */}
+      {subTab === 'method' && (
+        <MethodView
+          progress={progress}
+          onJump={(target) => {
+            if (target.tab === 'learn' && target.sub) {
+              setSubTab(target.sub as LearnSubTab)
+            } else {
+              onJumpFromMethod(target)
+            }
+          }}
+        />
+      )}
 
       {/* SUBTAB 1: 26 LETTERS & 44 PHONEMES */}
       {subTab === 'alphabet' && (
